@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers - CardBills</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Auth Screen -->
+  <div id="authScreen" style="display: none; position: fixed; inset: 0; z-index: 10000; background: linear-gradient(135deg, #0f0f1a 0%, #1e1b4b 100%); align-items: center; justify-content: center; backdrop-filter: blur(20px);">
+    <div class="auth-card" style="background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 40px rgba(99, 102, 241, 0.15); border-radius: 24px; padding: 48px 40px; width: 100%; max-width: 420px; position: relative; overflow: hidden; transform: translateY(20px); opacity: 0; animation: pinFadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
+      <!-- Decorative Glow -->
+      <div style="position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%); border-radius: 50%; pointer-events: none;"></div>
+      
+      <div style="text-align: center; margin-bottom: 32px;">
+         <div style="width: 64px; height: 64px; background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="white" stroke-width="2.5">
+              <path d="M10 2v8M14 2v8M10 14v8M14 14v8M2 10h20M2 14h20" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor"/>
+            </svg>
+         </div>
+         <h2 style="font-size: 1.8rem; font-weight: 800; color: #1e1b4b; margin: 0 0 6px 0; letter-spacing: -0.5px;">Welcome Back</h2>
+         <p id="authSubtitle" style="color: #6b7280; font-size: 0.95rem; margin: 0;">Sign in to your CardBills account</p>
+      </div>
+
+
+
+      <form id="authForm" onsubmit="window.handleAuthSubmit(event)">
+        <div class="form-group" id="authNameGroup" style="display: none; margin-bottom: 16px;">
+          <div class="input-with-icon" style="background: white; border: 1.5px solid #e0e7ff; border-radius: 12px; padding: 4px 16px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" width="20" height="20" style="margin-right: 12px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <input type="text" id="authName" placeholder="Full Name" style="border: none; outline: none; width: 100%; padding: 12px 0; font-size: 0.95rem; font-family: 'Inter', sans-serif;">
+          </div>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 16px;">
+          <div class="input-with-icon" style="background: white; border: 1.5px solid #e0e7ff; border-radius: 12px; padding: 4px 16px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" width="20" height="20" style="margin-right: 12px;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <input type="email" id="authEmail" placeholder="Email Address" required style="border: none; outline: none; width: 100%; padding: 12px 0; font-size: 0.95rem; font-family: 'Inter', sans-serif;">
+          </div>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 24px;">
+          <div class="input-with-icon" style="background: white; border: 1.5px solid #e0e7ff; border-radius: 12px; padding: 4px 16px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" width="20" height="20" style="margin-right: 12px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <input type="password" id="authPassword" placeholder="Password" required style="border: none; outline: none; width: 100%; padding: 12px 0; font-size: 0.95rem; font-family: 'Inter', sans-serif;">
+          </div>
+        </div>
+        
+        <div id="authErrorMsg" style="display: none; color: #ef4444; font-size: 0.85rem; margin-bottom: 20px; font-weight: 600; background: #fee2e2; padding: 10px 16px; border-radius: 8px; border: 1px solid #fca5a5; text-align: center;">Invalid credentials.</div>
+        
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width: 100%; padding: 16px; border-radius: 12px; font-size: 1.05rem; letter-spacing: 0.5px; box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PIN Lock Screen -->
+  <div id="pinLockScreen" style="display: none; position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at center, #111827 0%, #030712 100%); align-items: center; justify-content: center; backdrop-filter: blur(20px);">
+    <div style="background: rgba(17, 24, 39, 0.75); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(24px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.1); border-radius: 32px; padding: 48px 40px; text-align: center; width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; transform: translateY(20px); opacity: 0; animation: pinFadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
+      
+      <!-- Glow effect behind logo -->
+      <div style="position: absolute; top: -40px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%); pointer-events: none; z-index: -1;"></div>
+
+      <!-- Logo -->
+      <div style="margin-bottom: 32px;">
+         <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%); border-radius: 18px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3); border: 1px solid rgba(255, 255, 255, 0.15);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+         </div>
+         <h2 style="font-size: 1.8rem; font-weight: 800; color: white; letter-spacing: -0.5px; margin: 0 0 6px 0; background: linear-gradient(to right, #ffffff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">CardBills</h2>
+         <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">Enter your PIN to continue</p>
+      </div>
+
+      <!-- PIN dots display -->
+      <div id="pinDots" style="display: flex; justify-content: center; gap: 20px; margin-bottom: 36px;">
+        <div class="pin-dot" style="width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid #4b5563; background: transparent; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);"></div>
+        <div class="pin-dot" style="width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid #4b5563; background: transparent; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);"></div>
+        <div class="pin-dot" style="width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid #4b5563; background: transparent; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);"></div>
+        <div class="pin-dot" style="width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid #4b5563; background: transparent; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);"></div>
+      </div>
+
+      <!-- Error message -->
+      <div id="pinErrorMsg" style="display: none; color: #f87171; font-size: 0.85rem; margin-bottom: 20px; font-weight: 500; min-height: 20px; background: rgba(248, 113, 113, 0.1); padding: 6px 16px; border-radius: 8px; border: 1px solid rgba(248, 113, 113, 0.2);">Incorrect PIN. Please try again.</div>
+
+      <!-- Number Pad -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%; max-width: 260px; justify-content: center; justify-items: center; align-items: center; margin: 0 auto;">
+        <button onclick="pinPadPress('1')" class="pin-btn">1</button>
+        <button onclick="pinPadPress('2')" class="pin-btn">2</button>
+        <button onclick="pinPadPress('3')" class="pin-btn">3</button>
+        <button onclick="pinPadPress('4')" class="pin-btn">4</button>
+        <button onclick="pinPadPress('5')" class="pin-btn">5</button>
+        <button onclick="pinPadPress('6')" class="pin-btn">6</button>
+        <button onclick="pinPadPress('7')" class="pin-btn">7</button>
+        <button onclick="pinPadPress('8')" class="pin-btn">8</button>
+        <button onclick="pinPadPress('9')" class="pin-btn">9</button>
+        <button style="width: 64px; height: 64px; border: none; background: transparent; cursor: default;"></button>
+        <button onclick="pinPadPress('0')" class="pin-btn">0</button>
+        <button onclick="pinPadBackspace()" class="pin-btn" style="background: rgba(255, 255, 255, 0.02); border: 1.5px solid rgba(255, 255, 255, 0.05); color: #94a3b8; display: flex; align-items: center; justify-content: center;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes pinFadeInUp {
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .pin-btn { 
+      width: 64px; 
+      height: 64px; 
+      border-radius: 50%; 
+      border: 1.5px solid rgba(255, 255, 255, 0.08); 
+      background: rgba(255, 255, 255, 0.04); 
+      color: white; 
+      font-size: 1.6rem; 
+      font-weight: 500; 
+      cursor: pointer; 
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .pin-btn:hover { 
+      background: rgba(255, 255, 255, 0.12) !important; 
+      border-color: rgba(255, 255, 255, 0.2) !important;
+      transform: scale(1.08);
+      box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+    }
+    .pin-btn:active { 
+      transform: scale(0.92); 
+      background: #2563eb !important; 
+      border-color: #6366f1 !important;
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.6);
+    }
+    .pin-dot.filled { 
+      background: #6366f1 !important; 
+      border-color: #6366f1 !important; 
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.8) !important;
+      transform: scale(1.2);
+    }
+    .pin-dot.error { 
+      background: #ef4444 !important; 
+      border-color: #ef4444 !important; 
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.8) !important;
+    }
+    #pinLockScreen.shake { animation: pinShake 0.4s ease; }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-10px); }
+      80% { transform: translateX(10px); }
+    }
+  </style>
+
+  <script>
+    // Auth & PIN Initialization Logic
+    (function() {
+      const isAuthUser = localStorage.getItem('cardbills_auth_user') === 'true';
+      const pinEnabled = localStorage.getItem('cardbills_pin_enabled') === 'true';
+      const savedPin = localStorage.getItem('cardbills_app_pin');
+      
+      const authScreen = document.getElementById('authScreen');
+      const lockScreen = document.getElementById('pinLockScreen');
+
+      if (!isAuthUser) {
+        // Not logged in -> Show Auth Screen
+        authScreen.style.display = 'flex';
+      } else if (pinEnabled && savedPin) {
+        // Logged in AND PIN enabled -> Show PIN lock
+        lockScreen.style.display = 'flex';
+        lockScreen.style.flexDirection = 'column';
+      }
+
+      let enteredPin = '';
+
+      window.pinPadPress = function(digit) {
+        if (enteredPin.length >= 4) return;
+        enteredPin += digit;
+        updatePinDots();
+        if (enteredPin.length === 4) {
+          setTimeout(checkPin, 150);
+        }
+      };
+
+      window.pinPadBackspace = function() {
+        enteredPin = enteredPin.slice(0, -1);
+        updatePinDots();
+        document.getElementById('pinErrorMsg').style.display = 'none';
+      };
+
+      function updatePinDots() {
+        const dots = document.querySelectorAll('.pin-dot');
+        dots.forEach((dot, i) => {
+          dot.classList.remove('filled', 'error');
+          if (i < enteredPin.length) dot.classList.add('filled');
+        });
+      }
+
+      function checkPin() {
+        if (enteredPin === savedPin) {
+          // Correct PIN - unlock
+          lockScreen.style.transition = 'opacity 0.4s ease';
+          lockScreen.style.opacity = '0';
+          setTimeout(() => { lockScreen.style.display = 'none'; lockScreen.style.opacity = '1'; }, 400);
+        } else {
+          // Wrong PIN
+          const dots = document.querySelectorAll('.pin-dot');
+          dots.forEach(d => { d.classList.remove('filled'); d.classList.add('error'); });
+          document.getElementById('pinErrorMsg').style.display = 'block';
+          lockScreen.classList.add('shake');
+          setTimeout(() => {
+            lockScreen.classList.remove('shake');
+            dots.forEach(d => { d.classList.remove('error'); });
+            enteredPin = '';
+          }, 500);
+        }
+      }
+
+      // Keyboard support
+      document.addEventListener('keydown', function(e) {
+        if (lockScreen.style.display === 'none') return;
+        if (e.key >= '0' && e.key <= '9') window.pinPadPress(e.key);
+        if (e.key === 'Backspace') window.pinPadBackspace();
+      });
+    })();
+  </script>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#6366f1" stroke-width="2.5" style="margin-right: 12px; filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.4));">
+          <path d="M10 2v8M14 2v8M10 14v8M14 14v8M2 10h20M2 14h20" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor"/>
+        </svg>
+        <span>CARDBILLS</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" id="navDashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+          Dashboard
+        </a>
+        <a href="#" class="nav-item" id="navCustomers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          Customers
+        </a>
+        <a href="#" class="nav-item has-submenu" id="navTransactionsGroup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Transactions
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="transform: rotate(0deg); transition: transform 0.2s;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </a>
+        <div class="submenu" id="transactionsSubmenu" style="display: none; flex-direction: column; padding-left: 20px; gap: 4px; margin-bottom: 8px;">
+          <a href="#" class="nav-item" id="navTransactionBills" style="background-color: rgba(255, 255, 255, 0.1); border-radius: 6px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            Transaction Bills
+          </a>
+          <a href="#" class="nav-item" id="nav-all-transactions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            All Transactions
+          </a>
+          <a href="#" class="nav-item" id="nav-portal-balances">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"></path><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"></path></svg>
+            Portal Balances
+          </a>
+        </div>
+        <a href="#" id="navAllCards" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+          All Cards
+        </a>
+        <a href="#" class="nav-item has-submenu" id="navLedgerGroup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          Ledger
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="transform: rotate(0deg); transition: transform 0.2s;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </a>
+        <div class="submenu" id="ledgerSubmenu" style="display: none; flex-direction: column; padding-left: 20px; gap: 4px; margin-bottom: 8px;">
+          <a href="#" class="nav-item" id="navLedgerAllEntries">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            All Entries
+          </a>
+          <a href="#" class="nav-item" id="navLedgerAddEntry">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+            Add Ledger Entry
+          </a>
+        </div>
+        <a href="#" class="nav-item has-submenu" id="navReportsGroup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          Reports
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </a>
+        <div class="submenu" id="submenuReports" style="display: none; flex-direction: column; padding-left: 20px; gap: 4px; margin-bottom: 8px;">
+          <a href="#" class="nav-item" id="navCustomerBalances">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></svg>
+            Customer Balances
+          </a>
+          <a href="#" class="nav-item" id="navNetProfitReport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            Net Profit Report
+          </a>
+        </div>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Support
+        </a>
+        <a href="#" class="nav-item has-submenu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          Legal
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </a>
+        <div style="flex: 1;"></div>
+        <div class="nav-divider" style="margin-top: auto;"></div>
+        <a href="#" class="nav-item" onclick="window.handleSignOut()" style="color: #fca5a5;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          Sign Out
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="top-header">
+        <div class="breadcrumbs" id="breadcrumbs">
+          <span>Home</span> / <span>Apps</span> / <span class="current" id="breadcrumbCurrent">Customers</span>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></button>
+          <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+          <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg></button>
+        </div>
+      </header>
+
+      <!-- Customers Section -->
+      <!-- Dashboard Section -->
+      <section id="dashboardSection" class="page-section">
+        <div class="page-content" style="width: 100%; display: flex; flex-direction: column; gap: 24px;">
+          <!-- Welcome header block -->
+          <div style="background: #f9fafb; padding: 24px; border-radius: 12px; border: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <div style="width: 48px; height: 48px; border-radius: 50%; background: #e5e7eb; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" width="24" height="24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              </div>
+              <div>
+                <p style="margin: 0; font-size: 0.85rem; color: #6366f1; font-weight: 600;">Home / Dashboard</p>
+                <h2 style="margin: 4px 0 0 0; font-size: 1.5rem; font-weight: 700; color: #111827;">Welcome back, jayeshmaniya18@gmail.com!</h2>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="openDashboardSettings()" style="background-color: #6366f1; border-color: #6366f1; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; color: white; display: flex; align-items: center; gap: 8px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              Settings
+            </button>
+          </div>
+
+          <!-- Financial Summary section container -->
+          <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #111827;">Financial Summary</h3>
+              <div style="display: flex; background: #f3f4f6; border-radius: 6px; padding: 2px;">
+                <button id="toggleFinToday" onclick="setFinancialFilter('today')" style="border: none; background: #e5e7eb; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #1f2937; cursor: pointer;">Today</button>
+                <button id="toggleFinMonthly" onclick="setFinancialFilter('monthly')" style="border: none; background: transparent; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #4b5563; cursor: pointer;">Monthly</button>
+                <button id="toggleFinYearly" onclick="setFinancialFilter('yearly')" style="border: none; background: transparent; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #4b5563; cursor: pointer;">Yearly</button>
+              </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+              <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; border: 1px solid #bbf7d0; text-align: center;">
+                <h3 id="dbNetProfit" style="margin: 0 0 6px 0; font-size: 1.8rem; font-weight: 800; color: #166534;">₹0.00</h3>
+                <p style="margin: 0; font-size: 0.8rem; color: #166534; font-weight: 600;">Net Profit</p>
+              </div>
+              <div style="background: #eef2ff; padding: 20px; border-radius: 8px; border: 1px solid #c4b5fd; text-align: center;">
+                <h3 id="dbTurnover" style="margin: 0 0 6px 0; font-size: 1.8rem; font-weight: 800; color: #1e40af;">₹0.00</h3>
+                <p style="margin: 0; font-size: 0.8rem; color: #1e40af; font-weight: 600;">Turnover</p>
+              </div>
+              <div style="background: #ecfeff; padding: 20px; border-radius: 8px; border: 1px solid #cffafe; text-align: center;">
+                <h3 id="dbTotalCharges" style="margin: 0 0 6px 0; font-size: 1.8rem; font-weight: 800; color: #0891b2;">₹0.00</h3>
+                <p style="margin: 0; font-size: 0.8rem; color: #0891b2; font-weight: 600;">Total Charges</p>
+              </div>
+              <div style="background: #fff7ed; padding: 20px; border-radius: 8px; border: 1px solid #ffedd5; text-align: center;">
+                <h3 id="dbPendingCharges" style="margin: 0 0 6px 0; font-size: 1.8rem; font-weight: 800; color: #c2410c;">₹0.00</h3>
+                <p style="margin: 0; font-size: 0.8rem; color: #c2410c; font-weight: 600;">Pending Charges</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status metrics grid -->
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+            <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 16px;">
+              <div style="text-align: left;">
+                <p style="margin: 0 0 4px 0; font-size: 0.8rem; color: #6b7280; font-weight: 500;">Due Today</p>
+                <h2 id="dbDueTodayCount" style="margin: 0; font-size: 2.2rem; font-weight: 800; color: #6366f1;">0</h2>
+                <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: #6366f1; font-weight: 600;">Cards</p>
+              </div>
+            </div>
+            <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 16px;">
+              <div style="text-align: left;">
+                <p style="margin: 0 0 4px 0; font-size: 0.8rem; color: #6b7280; font-weight: 500;">Overdue</p>
+                <h2 id="dbOverdueCount" style="margin: 0; font-size: 2.2rem; font-weight: 800; color: #ef4444;">0</h2>
+                <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: #ef4444; font-weight: 600;">Overdue Cards</p>
+              </div>
+            </div>
+            <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 16px;">
+              <div style="text-align: left;">
+                <p style="margin: 0 0 4px 0; font-size: 0.8rem; color: #6b7280; font-weight: 500;">Paid Cards</p>
+                <h2 id="dbPaidCount" style="margin: 0; font-size: 2.2rem; font-weight: 800; color: #f59e0b;">0</h2>
+                <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: #f59e0b; font-weight: 600;">Paid Cards</p>
+              </div>
+            </div>
+            <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 16px;">
+              <div style="text-align: left;">
+                <p style="margin: 0 0 4px 0; font-size: 0.8rem; color: #6b7280; font-weight: 500;">Pending This Month</p>
+                <h2 id="dbPendingMonthCount" style="margin: 0; font-size: 2.2rem; font-weight: 800; color: #10b981;">0</h2>
+                <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: #10b981; font-weight: 600;">Pending Cards</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekly Chart + Brand Chart + Schedule grid -->
+          <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px;">
+            <!-- Weekly Chart Panel -->
+            <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #111827;">Card Summary</h3>
+                  <p style="margin: 4px 0 0 0; font-size: 0.75rem; color: #6b7280;">Paid vs. Pending</p>
+                </div>
+                <div style="display: flex; background: #f3f4f6; border-radius: 6px; padding: 2px;">
+                  <button id="toggleWeeklyThisWeek" onclick="setWeeklyFilter('this_week')" style="border: none; background: #e5e7eb; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #1f2937; cursor: pointer;">This Week</button>
+                  <button id="toggleWeeklyLastWeek" onclick="setWeeklyFilter('last_week')" style="border: none; background: transparent; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #4b5563; cursor: pointer;">Last Week</button>
+                </div>
+              </div>
+              
+              <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: center;">
+                <div style="height: 250px; position: relative;">
+                  <canvas id="dashboardWeeklyChartCanvas"></canvas>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                  <h4 style="margin: 0; font-size: 0.85rem; color: #6b7280;">Overview</h4>
+                  <div style="background: #ede9fe; padding: 16px; border-radius: 8px; text-align: center;">
+                    <h3 id="dbTotalPendingCardsText" style="margin: 0; font-size: 2rem; font-weight: 800; color: #1e40af;">0</h3>
+                    <p style="margin: 4px 0 0 0; font-size: 0.75rem; color: #1e40af; font-weight: 600;">Total Pending</p>
+                  </div>
+                  <div style="background: #f0fdf4; padding: 16px; border-radius: 8px; text-align: center;">
+                    <h3 id="dbTotalPaidCardsText" style="margin: 0; font-size: 2rem; font-weight: 800; color: #166534;">0</h3>
+                    <p style="margin: 4px 0 0 0; font-size: 0.75rem; color: #166534; font-weight: 600;">Total Paid</p>
+                  </div>
+                  <div style="font-size: 0.8rem; font-weight: 600; color: #4b5563; margin-top: 8px;">Cards by Bank:</div>
+                  <div id="dashboardBankList" style="display: flex; flex-direction: column; gap: 4px;">
+                    <!-- Injected by JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Distribution + Schedule Panel -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              <!-- Polar Area Chart -->
+              <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #111827;">Card Distribution</h3>
+                  <div style="display: flex; background: #f3f4f6; border-radius: 6px; padding: 2px;">
+                    <button id="toggleBrandThisWeek" onclick="setBrandFilter('thisWeek')" style="border: none; background: #e5e7eb; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #1f2937; cursor: pointer;">This Week</button>
+                    <button id="toggleBrandLastWeek" onclick="setBrandFilter('lastWeek')" style="border: none; background: transparent; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #4b5563; cursor: pointer;">Last Week</button>
+                  </div>
+                </div>
+                <div style="height: 180px; position: relative;">
+                  <canvas id="dashboardBrandChartCanvas"></canvas>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 24px; border-top: 1px solid #e5e7eb; padding-top: 12px; margin-top: 4px;">
+                  <div style="text-align: center;">
+                    <h3 id="dbTotalCardsText" style="margin: 0; font-size: 1.25rem; font-weight: 800; color: #111827;">0</h3>
+                    <p style="margin: 4px 0 0 0; font-size: 0.75rem; color: #6b7280; font-weight: 600;">Total Cards</p>
+                  </div>
+                  <div style="text-align: center;">
+                    <h3 id="dbVisaCardsText" style="margin: 0; font-size: 1.25rem; font-weight: 800; color: #111827;">0</h3>
+                    <p style="margin: 4px 0 0 0; font-size: 0.75rem; color: #6b7280; font-weight: 600;">Visa Cards</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bill Schedule Panel -->
+              <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 16px; flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #111827;">Bill Schedule</h3>
+                  <div style="display: flex; background: #f3f4f6; border-radius: 6px; padding: 2px;">
+                    <button id="toggleScheduleToday" onclick="setScheduleFilter('today')" style="border: none; background: #e5e7eb; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #1f2937; cursor: pointer;">Today</button>
+                    <button id="toggleScheduleTomorrow" onclick="setScheduleFilter('tomorrow')" style="border: none; background: transparent; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #4b5563; cursor: pointer;">Tomorrow</button>
+                  </div>
+                </div>
+                
+                <div id="dashboardScheduleList" style="display: flex; flex-direction: column; gap: 0; overflow-y: auto; max-height: 400px;">
+                  <!-- Injected by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="customersSection" class="page-section" style="display: none;">
+        <div class="page-content">
+          <h1 class="page-title">Customers</h1>
+          <p class="page-subtitle" id="customerCountDisplay">188 customers</p>
+
+          <div class="search-bar-container">
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" placeholder="Search customers on name, email, phone, etc." class="search-input" id="searchInput">
+            </div>
+            <button class="btn btn-primary" id="addCustomerBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Add
+            </button>
+          </div>
+
+          <div class="customers-list">
+            <div class="list-header" id="listHeaderGroup">A</div>
+            <div class="list-body" id="customerListBody">
+              <!-- Customers populated here -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transactions Section -->
+      <section id="transactionsSection" class="page-section" style="display: none;">
+        <div class="page-content">
+          <h1 class="page-title">Transaction Bills</h1>
+          <p class="page-subtitle">Manage credit card bills with separate payment and debit tracking</p>
+
+          <div class="search-bar-container">
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="transactionSearchInput" placeholder="Search bills, customers, cards..." class="search-input" style="width: 400px;">
+            </div>
+            <div style="display: flex; gap: 12px;">
+              <select id="transactionStatusFilter" class="custom-select" style="min-width: 150px; background-color: #f9fafb; border-color: #d1d5db;">
+                <option value="All Status">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Fully Debited">Fully Debited</option>
+              </select>
+              <button class="btn btn-primary" id="createEntryBtn" style="background-color: #6366f1; border-color: #6366f1;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Create Entry
+              </button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="transactions-table" id="transactionsTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Customer Details</th>
+                  <th>Card Info</th>
+                  <th>Amount Details</th>
+                  <th>Pending Amount</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="transactionListBody">
+                <!-- Transactions populated here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    
+            <!-- All Transactions Ledger Section -->
+      <section id="allTransactionsSection" class="page-section" style="display: none;">
+        <div class="page-header" style="margin-bottom: 24px;">
+          <h2 class="page-title">All Transactions</h2>
+          <p class="page-subtitle">View all transactions with bank statement format</p>
+        </div>
+
+        <div class="page-content">
+          <!-- Filters -->
+          <div style="display: flex; gap: 12px; margin-bottom: 24px; align-items: center; flex-wrap: wrap;">
+            <select id="ledgerCustomerFilter" class="custom-select" style="width: auto; min-width: 200px; background-color: #f9fafb; border-color: #d1d5db;">
+              <option value="">Select Customer</option>
+            </select>
+            
+            <div style="display: flex; border: 1px solid #d1d5db; border-radius: 8px; overflow: hidden;">
+              <button id="ledgerTypeAll" class="btn" style="border: none; border-radius: 0; padding: 8px 16px; background-color: #6366f1; color: white;">All</button>
+              <button id="ledgerTypeCredit" class="btn" style="border: none; border-radius: 0; border-left: 1px solid #d1d5db; padding: 8px 16px; background-color: #f9fafb; color: #10b981;">Credit</button>
+              <button id="ledgerTypeDebit" class="btn" style="border: none; border-radius: 0; border-left: 1px solid #d1d5db; padding: 8px 16px; background-color: #f9fafb; color: #ef4444;">Debit</button>
+            </div>
+            
+            <select id="ledgerPortalFilter" class="custom-select" style="width: auto; min-width: 150px; background-color: #f9fafb; border-color: #d1d5db;">
+              <option value="">Portal</option>
+            </select>
+            
+            <input type="date" id="ledgerStartDate" class="custom-select" style="width: auto; background-color: #f9fafb; border-color: #d1d5db; padding-right: 12px;" placeholder="Start Date">
+            <input type="date" id="ledgerEndDate" class="custom-select" style="width: auto; background-color: #f9fafb; border-color: #d1d5db; padding-right: 12px;" placeholder="End Date">
+            
+            <button id="ledgerClearBtn" class="btn btn-outline" style="display: flex; align-items: center; gap: 6px; background-color: white; border-color: #d1d5db; color: #374151;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              Clear
+            </button>
+          </div>
+          
+          <!-- Summary Cards -->
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 24px;">
+            <div style="background: white; border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 4px;">Total Credit</p>
+                <h3 id="ledgerTotalCredit" style="font-size: 1.5rem; font-weight: 700; color: #111827;">â‚¹0.00</h3>
+              </div>
+              <div style="background-color: #d1fae5; color: #10b981; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+              </div>
+            </div>
+            
+            <div style="background: white; border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 4px;">Total Debit</p>
+                <h3 id="ledgerTotalDebit" style="font-size: 1.5rem; font-weight: 700; color: #111827;">â‚¹0.00</h3>
+              </div>
+              <div style="background-color: #fee2e2; color: #ef4444; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
+              </div>
+            </div>
+            
+            <div style="background: white; border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 4px;">Current Balance</p>
+                <h3 id="ledgerCurrentBalance" style="font-size: 1.5rem; font-weight: 700; color: #111827;">â‚¹0.00</h3>
+              </div>
+              <div style="background-color: #ede9fe; color: #8b5cf6; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="7.5 4.21 12 6.81 16.5 4.21"></polyline><polyline points="7.5 19.79 7.5 14.6 3 12"></polyline><polyline points="21 12 16.5 14.6 16.5 19.79"></polyline><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Ledger Table -->
+          <div class="table-container" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <table class="transactions-table">
+              <thead>
+                <tr>
+                  <th style="font-weight: 700; color: #111827;">Date & Time</th>
+                  <th style="font-weight: 700; color: #111827;">Transaction Details</th>
+                  <th style="font-weight: 700; color: #111827;">Party Information</th>
+                  <th style="font-weight: 700; color: #111827; text-align: right;">Amount & Impact</th>
+                  <th style="font-weight: 700; color: #111827; text-align: right;">Charges</th>
+                  <th style="font-weight: 700; color: #111827; text-align: right;">Balance</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerListBody">
+                <!-- Ledger entries will be populated here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- All Ledger Entries Section -->
+      <section id="ledgerAllEntriesSection" class="page-section" style="display: none; flex-direction: column;">
+        <div class="page-header" style="margin-bottom: 24px;">
+          <h2 class="page-title">Ledger</h2>
+          <p class="page-subtitle">Manage all your financial transactions including expenses, cash transfers, and customer payments</p>
+        </div>
+
+        <div class="page-content" style="padding: 0; background: transparent;">
+          <!-- Summary Cards -->
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 24px;">
+            <div style="background: white; border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+              <p style="color: #6b7280; font-size: 0.85rem; margin-bottom: 8px;">Total Entries</p>
+              <h3 id="glTotalEntries" style="font-size: 1.5rem; font-weight: 700; color: #111827;">0</h3>
+            </div>
+            <div style="background: white; border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+              <p style="color: #6b7280; font-size: 0.85rem; margin-bottom: 8px;">Net Balance</p>
+              <h3 id="glNetBalance" style="font-size: 1.5rem; font-weight: 700; color: #10b981;">₹0</h3>
+            </div>
+            <div style="background: white; border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+              <p style="color: #6b7280; font-size: 0.85rem; margin-bottom: 8px;">Total Income</p>
+              <h3 id="glTotalIncome" style="font-size: 1.5rem; font-weight: 700; color: #10b981;">+₹0</h3>
+            </div>
+            <div style="background: white; border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+              <p style="color: #6b7280; font-size: 0.85rem; margin-bottom: 8px;">Total Expenses</p>
+              <h3 id="glTotalExpenses" style="font-size: 1.5rem; font-weight: 700; color: #ef4444;">-₹0</h3>
+            </div>
+          </div>
+
+          <!-- Filters Bar -->
+          <div style="display: flex; gap: 16px; margin-bottom: 24px; align-items: center; background: white; padding: 16px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div class="search-input-wrap" style="flex: 1; margin: 0; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; display: flex; align-items: center; padding: 0 12px;">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" width="18" height="18"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="glSearchInput" placeholder="Search by customer name, mobile, description..." style="border: none; background: transparent; padding: 12px; outline: none; width: 100%; font-size: 0.95rem;">
+            </div>
+            
+            <div style="position: relative;">
+              <select id="glCustomerFilter" class="custom-select" style="min-width: 180px; border-color: #e5e7eb; background-color: #f9fafb;">
+                <option value="">Customer</option>
+              </select>
+            </div>
+            
+            <div style="position: relative;">
+              <label style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.7rem; color: #6b7280; z-index: 1;">Entry Type</label>
+              <select id="glTypeFilter" class="custom-select" style="min-width: 160px; border-color: #e5e7eb; background-color: #f9fafb;">
+                <option value="All Types">All Types</option>
+                <option value="Expense">Expense</option>
+                <option value="Income">Income</option>
+                <option value="Cash Given">Cash Given</option>
+                <option value="Cash Received">Cash Received</option>
+                <option value="Bank Transfer Sent">Bank Transfer Sent</option>
+                <option value="Bank Transfer Received">Bank Transfer Received</option>
+              </select>
+            </div>
+            
+            <button class="btn btn-primary" id="glAddEntryBtnTop" style="background-color: #6366f1; border-color: #6366f1; white-space: nowrap;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Add Entry
+            </button>
+          </div>
+          
+          <!-- Empty State -->
+          <div id="glEmptyState" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; text-align: center;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" width="48" height="48" style="margin-bottom: 16px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <p style="color: #6b7280; font-size: 1.1rem; margin-bottom: 16px;">No ledger entries found</p>
+            <button class="btn btn-primary" id="glAddEntryBtnEmpty" style="background-color: #6366f1; border-color: #6366f1;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Add First Entry
+            </button>
+          </div>
+
+          <!-- Table State -->
+          <div id="glTableContainer" class="table-container" style="display: none; background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <table class="transactions-table">
+              <thead>
+                <tr>
+                  <th style="font-weight: 600; color: #4b5563;">Date</th>
+                  <th style="font-weight: 600; color: #4b5563;">Type & Category</th>
+                  <th style="font-weight: 600; color: #4b5563;">Details</th>
+                  <th style="font-weight: 600; color: #4b5563; text-align: right;">Amount</th>
+                  <th style="font-weight: 600; color: #4b5563; text-align: center;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="glListBody">
+                <!-- Entries injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add Ledger Entry Form Section -->
+      <section id="addLedgerEntrySection" class="page-section" style="display: none; flex-direction: column;">
+        <div class="page-header" style="margin-bottom: 24px;">
+          <h2 class="page-title">Add Ledger Entry</h2>
+          <p class="page-subtitle">Create a new financial transaction entry</p>
+        </div>
+
+        <div class="page-content" style="background: transparent; padding: 0;">
+          <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 32px;">
+            <form id="glAddEntryForm">
+              
+              <!-- Transaction Details -->
+              <div style="margin-bottom: 32px;">
+                <h3 style="font-size: 1.05rem; font-weight: 600; color: #1e40af; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                  Transaction Details
+                </h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                  <div class="form-group" style="position: relative;">
+                    <label style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6366f1; font-weight: 500; z-index: 1;">Entry Type *</label>
+                    <select id="glEntryType" class="custom-select" style="border-color: #6366f1; border-width: 1.5px; background-color: white;" required>
+                      <option value="" disabled selected hidden></option>
+                      <option value="Expense">Expense</option>
+                      <option value="Income">Income</option>
+                      <option value="Cash Given">Cash Given</option>
+                      <option value="Cash Received">Cash Received</option>
+                      <option value="Bank Transfer Sent">Bank Transfer Sent</option>
+                      <option value="Bank Transfer Received">Bank Transfer Received</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="position: relative;">
+                    <label style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6b7280; z-index: 1;">Amount *</label>
+                    <input type="number" id="glAmount" class="custom-select" style="border-color: #e5e7eb; background-color: #f9fafb;" placeholder="" required>
+                  </div>
+                  <div class="form-group" style="position: relative;">
+                    <label style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6b7280; z-index: 1;">Transaction Date *</label>
+                    <input type="date" id="glDate" class="custom-select" style="border-color: #e5e7eb; background-color: #f9fafb;" required>
+                  </div>
+                </div>
+              </div>
+
+              <hr style="border: 0; border-top: 1px solid #f3f4f6; margin-bottom: 32px;">
+
+              <!-- Category Details -->
+              <div style="margin-bottom: 32px;">
+                <h3 style="font-size: 1.05rem; font-weight: 600; color: #6366f1; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+                  Category Details
+                </h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                  <div class="form-group" style="position: relative;">
+                    <label style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6b7280; z-index: 1;">Category</label>
+                    <select id="glCategory" class="custom-select" style="border-color: #e5e7eb; background-color: white;">
+                      <option value="Business Expense">Business Expense</option>
+                      <option value="Office Supplies">Office Supplies</option>
+                      <option value="Travel">Travel</option>
+                      <option value="Food & Dining">Food & Dining</option>
+                      <option value="Utilities">Utilities</option>
+                      <option value="Rent">Rent</option>
+                      <option value="Salary">Salary</option>
+                      <option value="Commission">Commission</option>
+                      <option value="Loan">Loan</option>
+                      <option value="Investment">Investment</option>
+                      <option value="Personal">Personal</option>
+                      <option value="Other" selected>Other</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="position: relative;">
+                    <label style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6b7280; z-index: 1;">Sub User (Optional)</label>
+                    <select id="glSubUser" class="custom-select" style="border-color: #e5e7eb; background-color: #f9fafb;">
+                      <option value="">Select Sub User</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group" style="position: relative;">
+                  <label style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6b7280; z-index: 1;">Portal *</label>
+                  <select id="glPortal" class="custom-select" style="border-color: #e5e7eb; background-color: #f9fafb;" required>
+                    <option value="" disabled selected hidden></option>
+                    <!-- Portals populated by JS -->
+                  </select>
+                </div>
+              </div>
+              
+              <hr style="border: 0; border-top: 1px solid #f3f4f6; margin-bottom: 32px;">
+
+              <!-- Additional Information -->
+              <div style="margin-bottom: 40px;">
+                <h3 style="font-size: 1.05rem; font-weight: 600; color: #6366f1; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  Additional Information
+                </h3>
+                <div class="form-group" style="position: relative;">
+                  <label style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6b7280; z-index: 1;">Description (Optional)</label>
+                  <input type="text" id="glDescription" class="custom-select" style="border-color: #e5e7eb; background-color: #f9fafb;" placeholder="">
+                </div>
+              </div>
+
+              <!-- Form Actions -->
+              <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                <button type="button" class="btn btn-outline" id="glCancelBtn" style="color: #374151; border-color: #4b5563; background: white;">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="glSubmitBtn" style="background-color: #e5e7eb; border-color: #e5e7eb; color: #9ca3af; display: flex; align-items: center; gap: 6px;" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                  Create Entry
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Portal Balances Section -->
+      <section id="portalBalancesSection" class="page-section" style="display: none; flex-direction: column;">
+        <div class="page-header" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h2 class="page-title">Portal Balances</h2>
+            <p class="page-subtitle">Monitor and manage balances across all payment portals</p>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <button id="refreshPortalsBtn" class="btn btn-outline" style="display: flex; align-items: center; gap: 8px; background: white; border-color: #d1d5db; color: #374151;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 2v6h-6"></path><path d="M3 12a9 9 0 1 0 2.13-5.88L21 8"></path></svg>
+              Refresh
+            </button>
+            <button id="dailySettlementBtn" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px; background-color: #6366f1; border-color: #6366f1;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+              Daily Settlement
+            </button>
+          </div>
+        </div>
+
+        <div class="page-content" style="padding: 0; background: transparent;">
+          <!-- Summary Cards -->
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 32px;">
+            <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); position: relative; overflow: hidden;">
+              <div style="position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, #8b5cf6, #6366f1);"></div>
+              <p style="color: #6b7280; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color: #8b5cf6;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                Total Balance
+              </p>
+              <h3 id="portalTotalBalance" style="font-size: 2rem; font-weight: 700; color: #10b981; margin-bottom: 4px;">â‚¹0.00</h3>
+              <p style="color: #9ca3af; font-size: 0.8rem;">Across all portals</p>
+            </div>
+            
+            <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); position: relative; overflow: hidden;">
+              <div style="position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, #6366f1, #818cf8);"></div>
+              <p style="color: #6b7280; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color: #6366f1;"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                Total Transactions
+              </p>
+              <h3 id="portalTotalTransactions" style="font-size: 2rem; font-weight: 700; color: #6366f1; margin-bottom: 4px;">0</h3>
+              <p style="color: #9ca3af; font-size: 0.8rem;">All time activity</p>
+            </div>
+            
+            <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); position: relative; overflow: hidden;">
+              <div style="position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, #10b981, #34d399);"></div>
+              <p style="color: #6b7280; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color: #10b981;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                Active Portals
+              </p>
+              <h3 id="portalActiveCount" style="font-size: 2rem; font-weight: 700; color: #10b981; margin-bottom: 4px;">0</h3>
+              <p style="color: #9ca3af; font-size: 0.8rem;">Connected accounts</p>
+            </div>
+          </div>
+          
+          <!-- Portals Grid -->
+          <div id="portalCardsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; margin-bottom: 40px;">
+            <!-- Portal cards injected via JS -->
+          </div>
+        </div>
+      </section>
+
+
+      <!-- Unified Transaction Entry Wizard Section -->
+  <section id="wizardSection" class="page-section" style="display: none; flex-direction: column; min-height: 0;">
+    <div class="page-content" style="display: flex; flex-direction: column; flex: 1; overflow: hidden; min-height: 0; padding: 24px;">
+      <div class="wizard-container" style="background: white; width: 100%; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; flex-direction: column; flex: 1; min-height: 0;">
+        <div class="wizard-header">
+        <div class="wizard-title" style="border-left: 3px solid #111827; padding-left: 12px; font-size: 1.1rem; color: #111827; font-weight: 600;">
+          Unified Transaction Entry
+        </div>
+        
+        <div class="wizard-progress">
+          <div class="progress-step active" id="wizardStep1">
+            <div class="progress-circle">1</div>
+            Customer & Card
+          </div>
+          <div class="progress-line-container"></div>
+          <div class="progress-step" id="wizardStep2">
+            <div class="progress-circle">2</div>
+            Payment Entries
+          </div>
+          <div class="progress-line-container"></div>
+          <div class="progress-step" id="wizardStep3">
+            <div class="progress-circle">3</div>
+            Debit Entries
+          </div>
+          <div class="progress-line-container"></div>
+          <div class="progress-step" id="wizardStep4">
+            <div class="progress-circle">4</div>
+            Review & Submit
+          </div>
+        </div>
+      </div>
+      
+      <div class="wizard-body">
+        <!-- Step 1 View -->
+        <div id="wizardView1">
+          <div style="display: flex; gap: 24px; margin-bottom: 24px; margin-top: 8px;">
+            <div class="form-group" style="flex: 1; position: relative;">
+              <label style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6b7280; z-index: 1;">Customer *</label>
+              <select class="custom-select" id="wizardCustomer" style="border-color: #d1d5db; background: #fff;">
+                <option value="" disabled selected hidden></option>
+                <!-- Customers populated dynamically -->
+              </select>
+            </div>
+            <div class="form-group" style="flex: 1; position: relative;">
+              <label style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6b7280; z-index: 1;">Card *</label>
+              <select class="custom-select" id="wizardCard" style="border-color: #d1d5db; background: #fff;" disabled>
+                <option value="" disabled selected hidden></option>
+                <!-- Cards populated dynamically based on Customer -->
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group" style="max-width: 50%; position: relative; margin-top: 12px;">
+            <label style="position: absolute; top: -8px; left: 12px; background: white; padding: 0 4px; font-size: 0.75rem; color: #6366f1; font-weight: 500; z-index: 1;">Total Bill Amount (Optional)</label>
+            <div class="input-with-icon" style="border-color: #6366f1; border-width: 1.5px; border-radius: 8px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" width="20" height="20" style="margin-right: 4px;"><circle cx="12" cy="12" r="10"></circle><text x="12" y="16" font-size="12" text-anchor="middle" fill="#9ca3af" stroke="none">â‚¹</text></svg>
+              <input type="number" id="wizardTotalAmount" placeholder="Enter total bill amount" style="border: none; outline: none; padding: 14px 0; font-size: 0.95rem; width: 100%;">
+            </div>
+            <div style="font-size: 0.75rem; color: #6b7280; margin-top: 6px;">This helps calculate pending amounts automatically</div>
+          </div>
+          
+          <div style="background-color: #eef2ff; border-left: 4px solid #6366f1; border-radius: 8px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; color: #0369a1; font-size: 0.9rem; margin-top: 24px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" width="20" height="20" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <div><strong>Note:</strong> If you enter a total bill amount, it will be used to calculate pending amounts. Leave blank if you only want to track individual debit entries.</div>
+          </div>
+        </div>
+        
+        <!-- Step 2 View -->
+        <div id="wizardView2" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+            <div>
+              <h3 style="margin-bottom: 4px; font-weight: 500; color: #111827; font-size: 1.25rem;">Payment Entries</h3>
+              <p style="color: #6b7280; font-size: 0.9rem;">Add payment entries for this transaction (optional)</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="addPaymentBtn" style="display: flex; align-items: center; gap: 8px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Add Payment
+            </button>
+          </div>
+          
+          <div style="background: white; border: 1px solid #f3f4f6; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 24px; display: flex; justify-content: space-around; margin-bottom: 24px;">
+            <div style="text-align: center;">
+              <div style="color: #6b7280; font-size: 0.85rem; margin-bottom: 8px;">Total Bill Amount</div>
+              <div id="paymentSummaryTotal" style="color: #6366f1; font-size: 1.25rem; font-weight: 600;">â‚¹0.00</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="color: #6b7280; font-size: 0.85rem; margin-bottom: 8px;">Paid Amount</div>
+              <div id="paymentSummaryPaid" style="color: #10b981; font-size: 1.25rem; font-weight: 600;">â‚¹0.00</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="color: #6b7280; font-size: 0.85rem; margin-bottom: 8px;">Pending Bill Amount</div>
+              <div id="paymentSummaryPending" style="color: #f97316; font-size: 1.25rem; font-weight: 600;">â‚¹0.00</div>
+            </div>
+          </div>
+          
+          <div style="border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px;">
+            <h4 style="margin-bottom: 16px; font-weight: 600; color: #111827; font-size: 1.05rem;" id="paymentEntriesTitle">Payment Entries (0)</h4>
+            
+            <div id="paymentEntriesContainer">
+              <!-- Payment rows will be populated here -->
+              <div style="color: #9ca3af; font-size: 0.9rem; text-align: center; padding: 20px 0; font-style: italic;">No payment entries added yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 View -->
+        <div id="wizardView3" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+            <div>
+              <h3 style="margin-bottom: 4px; font-weight: 500; color: #111827; font-size: 1.25rem;">Debit Entries</h3>
+              <p style="color: #6b7280; font-size: 0.9rem;">Add debit entries for this transaction (optional)</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="addDebitBtn" style="display: flex; align-items: center; gap: 8px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Add Debit
+            </button>
+          </div>
+          
+          <div style="background: white; border: 1px solid #f3f4f6; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 24px; display: flex; justify-content: space-around; margin-bottom: 24px;">
+            <div style="text-align: center;">
+              <div style="color: #6b7280; font-size: 0.85rem; margin-bottom: 8px;">Total Bill Amount</div>
+              <div id="debitSummaryTotal" style="color: #6366f1; font-size: 1.25rem; font-weight: 600;">â‚¹0.00</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="color: #6b7280; font-size: 0.85rem; margin-bottom: 8px;">Total Paid Amount</div>
+              <div id="debitSummaryDebited" style="color: #10b981; font-size: 1.25rem; font-weight: 600;">â‚¹0.00</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="color: #6b7280; font-size: 0.85rem; margin-bottom: 8px;">Pending Debit Amount</div>
+              <div id="debitSummaryPending" style="color: #f97316; font-size: 1.25rem; font-weight: 600;">â‚¹0.00</div>
+            </div>
+          </div>
+          
+          <div style="border: 1px solid #f3f4f6; border-radius: 12px; padding: 24px;">
+            <h4 style="margin-bottom: 16px; font-weight: 600; color: #111827; font-size: 1.05rem;" id="debitEntriesTitle">Debit Entries (0)</h4>
+            
+            <div id="debitEntriesContainer">
+              <!-- Debit rows will be populated here -->
+              <div style="color: #9ca3af; font-size: 0.9rem; text-align: center; padding: 20px 0; font-style: italic;">No debit entries added yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4 View -->
+        <div id="wizardView4" style="display: none;">
+          <h3 style="margin-bottom: 24px; font-weight: 500; color: #374151;">Review & Submit</h3>
+          <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 24px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+              <div>
+                <span style="color: #6b7280; font-size: 0.85rem;">Customer</span>
+                <div id="summaryCustomer" style="font-weight: 500; color: #1f2937; margin-top: 4px;">-</div>
+              </div>
+              <div>
+                <span style="color: #6b7280; font-size: 0.85rem;">Card</span>
+                <div id="summaryCard" style="font-weight: 500; color: #1f2937; margin-top: 4px;">-</div>
+              </div>
+              <div>
+                <span style="color: #6b7280; font-size: 0.85rem;">Total Bill Amount</span>
+                <div id="summaryBill" style="font-weight: 500; color: #6366f1; margin-top: 4px;">-</div>
+              </div>
+              <div>
+                <span style="color: #6b7280; font-size: 0.85rem;">Amount Paid</span>
+                <div id="summaryPaid" style="font-weight: 500; color: #10b981; margin-top: 4px;">-</div>
+              </div>
+              <div>
+                <span style="color: #6b7280; font-size: 0.85rem;">Additional Debits</span>
+                <div id="summaryDebit" style="font-weight: 500; color: #f97316; margin-top: 4px;">-</div>
+              </div>
+              <div>
+                <span style="color: #6b7280; font-size: 0.85rem;">Total Pending</span>
+                <div id="summaryPending" style="font-weight: 600; color: #ef4444; margin-top: 4px; font-size: 1.1rem;">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="wizard-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="btn btn-outline" id="wizardBackBtn" style="color: #9ca3af; border-color: #f3f4f6; background: white; pointer-events: none; display: flex; align-items: center; gap: 6px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          Back
+        </button>
+        <div style="display: flex; gap: 12px;">
+          <button class="btn btn-outline" id="wizardCancelBtn" style="color: #111827; border-color: #4b5563; background: white;">Cancel</button>
+          <button class="btn btn-primary" id="wizardNextBtn" style="background-color: #6366f1; border-color: #6366f1; display: flex; align-items: center; gap: 6px;">
+            Next
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer Balances Section -->
+  <section id="customerBalancesSection" class="page-section" style="display: none; flex-direction: column;">
+    <div class="page-content" style="padding: 24px; max-width: 1200px; margin: 0 auto; width: 100%;">
+      <div style="margin-bottom: 24px;">
+        <h1 style="font-size: 1.5rem; font-weight: 700; color: #111827; margin: 0 0 4px 0;">Customer Balances</h1>
+        <p style="color: #6b7280; font-size: 0.95rem; margin: 0;" id="cbTotalCustomersSubtitle">0 total customers</p>
+      </div>
+
+      <!-- Search Bar -->
+      <div style="margin-bottom: 24px; position: relative;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #9ca3af;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="cbSearchInput" placeholder="Search customers by name or phone" style="width: 100%; padding: 12px 16px 12px 48px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.95rem; background-color: #f9fafb; outline: none; transition: border-color 0.2s;">
+      </div>
+
+      <!-- Summary Cards -->
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px;">
+        <!-- Charges Pending -->
+        <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <div style="font-size: 0.85rem; color: #6b7280; font-weight: 500; margin-bottom: 4px;">Charges Pending</div>
+            <div style="font-size: 1.5rem; font-weight: 700; color: #111827;" id="cbChargesPending">₹0.00</div>
+          </div>
+          <div style="width: 40px; height: 40px; border-radius: 50%; background: #f3e8ff; display: flex; align-items: center; justify-content: center; color: #9333ea;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+          </div>
+        </div>
+        <!-- Ledger Pending -->
+        <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <div style="font-size: 0.85rem; color: #6b7280; font-weight: 500; margin-bottom: 4px;">Ledger Pending</div>
+            <div style="font-size: 1.5rem; font-weight: 700; color: #111827;" id="cbLedgerPending">₹0.00</div>
+          </div>
+          <div style="width: 40px; height: 40px; border-radius: 50%; background: #dcfce7; display: flex; align-items: center; justify-content: center; color: #16a34a;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          </div>
+        </div>
+        <!-- Bills Pending -->
+        <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <div style="font-size: 0.85rem; color: #6b7280; font-weight: 500; margin-bottom: 4px;">Bills Pending</div>
+            <div style="font-size: 1.5rem; font-weight: 700; color: #111827;" id="cbBillsPending">₹0.00</div>
+          </div>
+          <div style="width: 40px; height: 40px; border-radius: 50%; background: #fef3c7; display: flex; align-items: center; justify-content: center; color: #d97706;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          </div>
+        </div>
+        <!-- Customers Owe Us -->
+        <div style="background: #fff5f5; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between; border: 1px solid #fed7d7;">
+          <div>
+            <div style="font-size: 0.85rem; color: #c53030; font-weight: 600; margin-bottom: 4px;">Customers Owe Us</div>
+            <div style="font-size: 1.5rem; font-weight: 700; color: #e53e3e;" id="cbCustomersOweUs">₹0.00</div>
+          </div>
+          <div style="width: 40px; height: 40px; border-radius: 50%; background: #fed7d7; display: flex; align-items: center; justify-content: center; color: #e53e3e;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Cards Grid -->
+      <div id="cbGrid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+        <!-- Cards injected dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Net Profit Report Section -->
+  <section id="netProfitReportSection" class="page-section" style="display: none; flex-direction: column;">
+    <div class="page-content" style="padding: 24px; max-width: 1200px; margin: 0 auto; width: 100%;">
+      <div style="margin-bottom: 24px;">
+        <h1 style="font-size: 1.5rem; font-weight: 700; color: #111827; margin: 0 0 4px 0;">Net Profit Report</h1>
+        <p style="color: #6b7280; font-size: 0.95rem; margin: 0;">Comprehensive profit analysis with custom date ranges and expense tracking</p>
+      </div>
+
+      <!-- Date Range Filter -->
+      <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; gap: 16px; align-items: flex-end; margin-bottom: 24px;">
+        <div style="flex: 1;">
+          <label style="display: block; font-size: 0.8rem; color: #6b7280; margin-bottom: 6px; font-weight: 500;">Start Date</label>
+          <input type="date" id="npStartDate" class="custom-select" style="width: 100%; padding: 10px 12px;">
+        </div>
+        <div style="flex: 1;">
+          <label style="display: block; font-size: 0.8rem; color: #6b7280; margin-bottom: 6px; font-weight: 500;">End Date</label>
+          <input type="date" id="npEndDate" class="custom-select" style="width: 100%; padding: 10px 12px;">
+        </div>
+        <button id="npGenerateBtn" class="btn btn-primary" style="background: #2563eb; border-color: #2563eb; padding: 10px 24px; display: flex; align-items: center; gap: 8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          Generate
+        </button>
+      </div>
+
+      <!-- Summary Cards -->
+      <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 24px;">
+        <!-- Customer Charges -->
+        <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <div style="font-size: 0.8rem; color: #6b7280; font-weight: 500; margin-bottom: 4px;">Customer Charges</div>
+            <div style="font-size: 1.25rem; font-weight: 700; color: #111827;" id="npCustomerCharges">₹0.00</div>
+          </div>
+          <div style="width: 32px; height: 32px; border-radius: 50%; background: #eef2ff; display: flex; align-items: center; justify-content: center; color: #0284c7;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+          </div>
+        </div>
+        <!-- Portal Charges -->
+        <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <div style="font-size: 0.8rem; color: #6b7280; font-weight: 500; margin-bottom: 4px;">Portal Charges</div>
+            <div style="font-size: 1.25rem; font-weight: 700; color: #111827;" id="npPortalCharges">₹0.00</div>
+          </div>
+          <div style="width: 32px; height: 32px; border-radius: 50%; background: #fef3c7; display: flex; align-items: center; justify-content: center; color: #d97706;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+          </div>
+        </div>
+        <!-- Charge Profit -->
+        <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <div style="font-size: 0.8rem; color: #6b7280; font-weight: 500; margin-bottom: 4px;">Charge Profit</div>
+            <div style="font-size: 1.25rem; font-weight: 700; color: #111827;" id="npChargeProfit">₹0.00</div>
+          </div>
+          <div style="width: 32px; height: 32px; border-radius: 50%; background: #dcfce7; display: flex; align-items: center; justify-content: center; color: #16a34a;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          </div>
+        </div>
+        <!-- Total Expenses -->
+        <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between; border: 1px solid #fecaca;">
+          <div>
+            <div style="font-size: 0.8rem; color: #991b1b; font-weight: 600; margin-bottom: 4px;">Total Expenses</div>
+            <div style="font-size: 1.25rem; font-weight: 700; color: #991b1b;" id="npTotalExpenses">₹0.00</div>
+          </div>
+          <div style="width: 32px; height: 32px; border-radius: 50%; background: #fee2e2; display: flex; align-items: center; justify-content: center; color: #dc2626;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          </div>
+        </div>
+        <!-- Net Profit -->
+        <div style="background: #f0fdf4; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between; border: 1px solid #bbf7d0;">
+          <div>
+            <div style="font-size: 0.8rem; color: #166534; font-weight: 600; margin-bottom: 4px;">Net Profit</div>
+            <div style="font-size: 1.25rem; font-weight: 700; color: #16a34a;" id="npNetProfit">₹0.00</div>
+          </div>
+          <div style="width: 32px; height: 32px; border-radius: 50%; background: #dcfce7; display: flex; align-items: center; justify-content: center; color: #16a34a;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Container -->
+      <div style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; overflow: hidden;">
+        <div style="overflow-x: auto;">
+          <table class="list-table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid #e5e7eb; background: #fff;">
+                <th style="padding: 16px 24px; text-align: left; font-size: 0.85rem; font-weight: 600; color: #4b5563;">Date</th>
+                <th style="padding: 16px 24px; text-align: right; font-size: 0.85rem; font-weight: 600; color: #4b5563;">Profit (Charges)</th>
+                <th style="padding: 16px 24px; text-align: right; font-size: 0.85rem; font-weight: 600; color: #4b5563;">Expenses</th>
+                <th style="padding: 16px 24px; text-align: right; font-size: 0.85rem; font-weight: 600; color: #4b5563;">Net Profit</th>
+                <th style="padding: 16px 24px; text-align: center; font-size: 0.85rem; font-weight: 600; color: #4b5563;">Details</th>
+              </tr>
+            </thead>
+            <tbody id="npListBody">
+              <!-- Rows injected here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+     </div>
+
+
+  </section><!-- end netProfitReportSection -->
+
+  <!-- Drawer Overlay -->
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+
+  <!-- Add Customer Drawer -->
+  <div class="drawer" id="addCustomerDrawer">
+    <div class="drawer-header-bg">
+      <div class="profile-pic-container">
+        <div class="profile-pic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <div class="camera-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="drawer-content">
+      <form id="addCustomerForm">
+        <!-- Personal Info -->
+        <div class="form-group">
+          <label class="floating-label">Name *</label>
+          <div class="input-with-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <input type="text" id="customerName" placeholder="First Name Last Name" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="floating-label">Email</label>
+          <div class="input-with-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <input type="email" id="customerEmail" placeholder="Email (Optional)">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="floating-label">Phone Number *</label>
+          <div class="input-with-icon phone-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            <span class="country-code">+91</span>
+            <input type="tel" id="customerPhone" placeholder="Phone Number" required maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="floating-label">Address</label>
+          <div class="input-with-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <input type="text" id="customerAddress" placeholder="Address">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="floating-label">Reference Name</label>
+          <div class="input-with-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <input type="text" id="customerRefName" placeholder="Reference Name">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="floating-label">Reference Contact Number</label>
+          <div class="input-with-icon phone-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            <span class="country-code">+91</span>
+            <input type="tel" id="customerRefPhone" placeholder="Reference Contact Number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Credit Cards Section -->
+        <h3 class="section-title">Credit Cards</h3>
+        <div class="no-cards-msg" id="noCardsMsg">
+          No saved cards yet. Add your first card below.
+        </div>
+        <div id="addedCardsContainer" style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px;"></div>
+
+        <h4 class="subsection-title">Add New Card</h4>
+        
+        <div class="card-form">
+          <div class="form-group" style="margin-bottom: 24px;">
+            <label style="display: block; margin-bottom: 10px; color: #374151; font-size: 0.95rem;">Card Number</label>
+            <div style="display: flex; gap: 12px; align-items: stretch;">
+              <div style="display: flex; align-items: center; border: 1px solid #d1d5db; border-radius: 6px; padding: 0 12px; background-color: white;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5" width="20" height="20" style="margin-right: 8px;"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                <input type="tel" id="cardFirst" placeholder="XX" style="width: 30px; border: none; outline: none; background: transparent; font-size: 1rem; color: var(--text-main); text-align: center; padding: 14px 0;" maxlength="2">
+              </div>
+              <input type="text" id="cardMid" value="XX XXXX" disabled style="flex: 1; border: 1px solid #e5e7eb; border-radius: 6px; background-color: #e5e7eb; padding: 14px 16px; font-size: 1rem; color: #6b7280; text-align: center; outline: none; cursor: not-allowed; opacity: 1;">
+              <div style="display: flex; align-items: center; border: 1px solid #d1d5db; border-radius: 6px; padding: 0 16px; background-color: white;">
+                <input type="tel" id="cardLast" placeholder="XXXX" style="width: 48px; border: none; outline: none; background: transparent; font-size: 1rem; color: var(--text-main); text-align: center; padding: 14px 0;" maxlength="4">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <select class="custom-select" id="cardBank">
+              <option value="" disabled selected hidden></option>
+              <option value="State Bank of India">State Bank of India</option>
+              <option value="Punjab National Bank">Punjab National Bank</option>
+              <option value="Bank of Baroda">Bank of Baroda</option>
+              <option value="Canara Bank">Canara Bank</option>
+              <option value="Union Bank of India">Union Bank of India</option>
+              <option value="Bank of India">Bank of India</option>
+              <option value="Indian Bank">Indian Bank</option>
+              <option value="Central Bank of India">Central Bank of India</option>
+              <option value="Indian Overseas Bank">Indian Overseas Bank</option>
+              <option value="UCO Bank">UCO Bank</option>
+              <option value="Bank of Maharashtra">Bank of Maharashtra</option>
+              <option value="Punjab & Sind Bank">Punjab & Sind Bank</option>
+              <option value="HDFC Bank">HDFC Bank</option>
+              <option value="ICICI Bank">ICICI Bank</option>
+              <option value="Axis Bank">Axis Bank</option>
+              <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+              <option value="IndusInd Bank">IndusInd Bank</option>
+              <option value="Yes Bank">Yes Bank</option>
+              <option value="IDFC First Bank">IDFC First Bank</option>
+              <option value="Federal Bank">Federal Bank</option>
+              <option value="RBL Bank">RBL Bank</option>
+              <option value="South Indian Bank">South Indian Bank</option>
+              <option value="Karur Vysya Bank">Karur Vysya Bank</option>
+              <option value="City Union Bank">City Union Bank</option>
+              <option value="Tamilnad Mercantile Bank">Tamilnad Mercantile Bank</option>
+              <option value="Dhanlaxmi Bank">Dhanlaxmi Bank</option>
+              <option value="Lakshmi Vilas Bank">Lakshmi Vilas Bank</option>
+              <option value="Nainital Bank">Nainital Bank</option>
+              <option value="Bandhan Bank">Bandhan Bank</option>
+              <option value="CSB Bank">CSB Bank</option>
+              <option value="DCB Bank">DCB Bank</option>
+              <option value="Jammu & Kashmir Bank">Jammu & Kashmir Bank</option>
+              <option value="Citibank">Citibank</option>
+              <option value="HSBC Bank">HSBC Bank</option>
+              <option value="Standard Chartered Bank">Standard Chartered Bank</option>
+              <option value="Deutsche Bank">Deutsche Bank</option>
+              <option value="Barclays Bank">Barclays Bank</option>
+              <option value="Bank of America">Bank of America</option>
+              <option value="American Express Bank">American Express Bank</option>
+              <option value="DBS Bank">DBS Bank</option>
+              <option value="AU Small Finance Bank">AU Small Finance Bank</option>
+              <option value="Equitas Small Finance Bank">Equitas Small Finance Bank</option>
+              <option value="Ujjivan Small Finance Bank">Ujjivan Small Finance Bank</option>
+              <option value="Suryoday Small Finance Bank">Suryoday Small Finance Bank</option>
+              <option value="Utkarsh Small Finance Bank">Utkarsh Small Finance Bank</option>
+              <option value="ESAF Small Finance Bank">ESAF Small Finance Bank</option>
+              <option value="Fincare Small Finance Bank">Fincare Small Finance Bank</option>
+              <option value="Jana Small Finance Bank">Jana Small Finance Bank</option>
+              <option value="North East Small Finance Bank">North East Small Finance Bank</option>
+              <option value="Capital Small Finance Bank">Capital Small Finance Bank</option>
+              <option value="Shivalik Small Finance Bank">Shivalik Small Finance Bank</option>
+              <option value="Unity Small Finance Bank">Unity Small Finance Bank</option>
+              <option value="Paytm Payments Bank">Paytm Payments Bank</option>
+              <option value="Airtel Payments Bank">Airtel Payments Bank</option>
+              <option value="India Post Payments Bank">India Post Payments Bank</option>
+              <option value="Fino Payments Bank">Fino Payments Bank</option>
+              <option value="Jio Payments Bank">Jio Payments Bank</option>
+              <option value="NSDL Payments Bank">NSDL Payments Bank</option>
+              <option value="Andhra Pradesh Grameena Vikas Bank">Andhra Pradesh Grameena Vikas Bank</option>
+              <option value="Karnataka Gramin Bank">Karnataka Gramin Bank</option>
+              <option value="Maharashtra Gramin Bank">Maharashtra Gramin Bank</option>
+              <option value="Rajasthan Marudhara Gramin Bank">Rajasthan Marudhara Gramin Bank</option>
+              <option value="Uttar Bihar Gramin Bank">Uttar Bihar Gramin Bank</option>
+              <option value="Saraswat Cooperative Bank">Saraswat Cooperative Bank</option>
+              <option value="Cosmos Cooperative Bank">Cosmos Cooperative Bank</option>
+              <option value="TJSB Sahakari Bank">TJSB Sahakari Bank</option>
+              <option value="Abhyudaya Cooperative Bank">Abhyudaya Cooperative Bank</option>
+              <option value="Gujarat State Cooperative Bank">Gujarat State Cooperative Bank</option>
+              <option value="Maharashtra State Cooperative Bank">Maharashtra State Cooperative Bank</option>
+              <option value="Niyo">Niyo</option>
+              <option value="Jupiter">Jupiter</option>
+              <option value="Fi Money">Fi Money</option>
+              <option value="Freo">Freo</option>
+              <option value="One Card">One Card</option>
+              <option value="Kiwi Card">Kiwi Card</option>
+              <option value="Uni Card">Uni Card</option>
+              <option value="Other Bank">Other Bank</option>
+            </select>
+            <label class="floating-label select-label">Bank</label>
+          </div>
+
+          <div class="card-row">
+            <div class="form-group" style="flex: 1;">
+              <select class="custom-select" id="cardDueDate">
+                <option value="" disabled selected hidden></option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="19">19</option>
+                <option value="20">20</option>
+                <option value="21">21</option>
+                <option value="22">22</option>
+                <option value="23">23</option>
+                <option value="24">24</option>
+                <option value="25">25</option>
+                <option value="26">26</option>
+                <option value="27">27</option>
+                <option value="28">28</option>
+                <option value="29">29</option>
+                <option value="30">30</option>
+                <option value="31">31</option>
+              </select>
+              <label class="floating-label select-label">Due Date</label>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <select class="custom-select" id="cardType">
+                <option value="" disabled selected hidden></option>
+                <option value="Visa">Visa</option>
+                <option value="Mastercard">Mastercard</option>
+                <option value="Rupay">Rupay</option>
+                <option value="American Express">American Express</option>
+                <option value="Diners Club">Diners Club</option>
+              </select>
+              <label class="floating-label select-label">Card Type</label>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-add-card" id="addCardBtn" style="color: #6366f1; font-weight: 500; cursor: pointer; border-color: #eef2ff; background-color: #f5f3ff;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Add Card
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="drawer-footer">
+      <button class="btn btn-text" id="cancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn">Save</button>
+    </div>
+  </div>
+  <!-- View Customer Drawer -->
+  <div class="drawer" id="viewCustomerDrawer">
+    <div class="drawer-header-bg">
+      <div class="profile-pic-container">
+        <div class="profile-pic view-profile-pic">
+          <span id="viewCustomerInitial">A</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="drawer-content view-drawer-content">
+      <div class="view-header">
+        <h2 id="viewCustomerName" class="view-customer-name">ASHISH DHOLAKIYA</h2>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-primary btn-edit" id="editCustomerBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2-2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            Edit
+          </button>
+          <button class="btn btn-outline" id="deleteCustomerBtn" style="color: #ef4444; border-color: #fca5a5; background: #fef2f2; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <!-- Contact Information -->
+        <div class="info-column">
+          <h3 class="info-section-title">Contact Information</h3>
+          
+          <div class="info-item">
+            <div class="info-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            </div>
+            <div class="info-text">
+              <span class="info-label">Email</span>
+              <span class="info-value text-blue" id="viewCustomerEmail">MANIYAJAYESH18@YAHOO.IN</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            </div>
+            <div class="info-text">
+              <span class="info-label">Phone Number</span>
+              <span class="info-value text-blue" id="viewCustomerPhone">7359656958</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon align-top">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </div>
+            <div class="info-text">
+              <span class="info-label">Address</span>
+              <span class="info-value" id="viewCustomerAddress">160- Gruham Aempair, Near Astha Residance Ni Same, Sayan Roda, Amaroli, Surat, 394107.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Account Information -->
+        <div class="info-column">
+          <h3 class="info-section-title">Account Information</h3>
+          
+          <div class="info-item">
+            <div class="info-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </div>
+            <div class="info-text">
+              <span class="info-label">Created At</span>
+              <span class="info-value" id="viewCustomerCreatedAt">19 Dec 2025 at 11:50 AM</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon no-icon"></div>
+            <div class="info-text">
+              <span class="info-label">Last Updated</span>
+              <span class="info-value" id="viewCustomerUpdatedAt">15 Jun 2026 at 10:29 AM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 class="info-section-title" style="margin-bottom: 0;">Credit Cards</h3>
+        <button class="btn" id="shortcutAddCardBtn" style="padding: 6px 12px; font-size: 0.85rem; background-color: #f5f3ff; color: #6366f1; border: 1px solid #bae6fd;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="margin-right: 4px;"><path d="M12 5v14M5 12h14"></path></svg>
+          Add Card
+        </button>
+      </div>
+      
+      <div id="viewCustomerCardsList" style="display: flex; flex-direction: column; gap: 16px;"></div>
+
+    </div>
+  </div>
+
+  <!-- View Transaction Section -->
+  <section id="viewTransactionSection" class="page-section" style="display: none; flex-direction: column; min-height: 0;">
+    <div style="flex: 1; overflow-y: auto; background-color: #f1f5f9; padding: 24px; min-height: 0;">
+    
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+      <div style="display: flex; align-items: flex-start; gap: 16px;">
+        <button id="viewTxBackBtn" style="background: none; border: none; font-size: 1.25rem; color: #6b7280; cursor: pointer; padding: 4px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        </button>
+        <div>
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 4px;">
+            <h1 style="font-size: 1.5rem; font-weight: 600; color: #1f2937; margin: 0;">Bill Details</h1>
+            <span id="viewTxFullStatus" style="font-size: 0.75rem; padding: 4px 10px; border-radius: 99px; background: #16a34a; color: white; font-weight: 500;">Fully Debited</span>
+          </div>
+          <div style="font-size: 0.85rem; color: #6b7280;" id="viewTxSubtitle">#002143 &bull; Jul 05, 2026</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px;">
+        <button class="btn btn-primary" onclick="actionEdit(window.viewingTransactionIndex, 2)" style="background-color: #6366f1; border-color: #6366f1; display: flex; align-items: center; gap: 6px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Add Payment
+        </button>
+        <button class="btn btn-outline" onclick="actionEdit(window.viewingTransactionIndex, 3)" style="background-color: white; border-color: #d1d5db; color: #4b5563; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          Add Debit
+        </button>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 24px; margin-bottom: 24px;">
+      
+      <!-- Left Column -->
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Info Card -->
+        <div style="background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+          <!-- Customer Info -->
+          <div style="font-size: 0.75rem; font-weight: 600; color: #6b7280; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px;">Customer Information</div>
+          <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 32px;">
+            <div id="viewTxAvatar" style="width: 48px; height: 48px; border-radius: 50%; background: #6366f1; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 600;">B</div>
+            <div>
+              <div id="viewTxCustName" style="font-size: 1.1rem; font-weight: 600; color: #1f2937; margin-bottom: 4px;">BELA BEN</div>
+              <div style="font-size: 0.85rem; color: #6b7280; display: flex; align-items: center; gap: 6px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                <span id="viewTxCustPhone">7359049156</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Info -->
+          <div style="font-size: 0.75rem; font-weight: 600; color: #6b7280; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px;">Card Information</div>
+          <div style="border: 1px solid #94a3b8; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px; background: #f8fafc;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" width="24" height="24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+              <span id="viewTxBankName" style="font-size: 1.1rem; font-weight: 600; color: #1f2937;">Axis Bank</span>
+            </div>
+            <div id="viewTxCardNum" style="font-size: 1rem; color: #475569; letter-spacing: 2px;">**** **** **** 2364</div>
+          </div>
+
+          <!-- Bill Info -->
+          <div style="font-size: 0.75rem; font-weight: 600; color: #6b7280; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px;">Bill Information</div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.9rem;">
+            <div style="color: #6b7280; display: flex; align-items: center; gap: 8px;"><span style="font-size: 1.1rem;">#</span> Bill ID</div>
+            <div id="viewTxBillId" style="font-weight: 600; color: #1f2937;">#002143</div>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.9rem;">
+            <div style="color: #6b7280; display: flex; align-items: center; gap: 8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> Created Date</div>
+            <div id="viewTxCreatedDate" style="font-weight: 600; color: #1f2937;">Jul 05, 2026</div>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 32px; font-size: 0.9rem;">
+            <div style="color: #6b7280; display: flex; align-items: center; gap: 8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Time</div>
+            <div id="viewTxCreatedTime" style="font-weight: 600; color: #1f2937;">03:18 PM</div>
+          </div>
+
+          <!-- Description -->
+          <div style="font-size: 0.75rem; font-weight: 600; color: #6b7280; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px;">Description</div>
+          <div style="border: 1px solid #7dd3fc; border-radius: 8px; padding: 16px; background: #f5f3ff; color: #334155; font-size: 0.9rem;">
+            Unified transaction entry
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div style="flex: 1.2; display: flex; flex-direction: column; gap: 24px;">
+        <div style="background: white; border-radius: 12px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); flex: 1;">
+          <h2 style="font-size: 1.25rem; font-weight: 600; color: #1f2937; margin-bottom: 32px; margin-top: 0;">Financial Summary</h2>
+          
+          <div style="text-align: center; margin-bottom: 32px;">
+            <div style="font-size: 0.75rem; font-weight: 600; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">Total Bill Amount</div>
+            <div id="viewTxTotalBill" style="font-size: 2.5rem; font-weight: 700; color: #6366f1;">â‚¹3,35,237.00</div>
+          </div>
+
+          <!-- Payment Received -->
+          <div style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 500; margin-bottom: 8px;">
+              <span style="color: #475569;">Payment Received</span>
+              <span id="viewTxPaymentRecv" style="color: #16a34a;">â‚¹3,35,237.00</span>
+            </div>
+            <div style="height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; margin-bottom: 4px;">
+              <div id="viewTxPaymentBar" style="height: 100%; background: #16a34a; width: 100%;"></div>
+            </div>
+            <div id="viewTxPaymentPct" style="font-size: 0.75rem; color: #6b7280;">100.0% of bill amount</div>
+          </div>
+
+          <!-- Amount Debited -->
+          <div style="margin-bottom: 32px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 500; margin-bottom: 8px;">
+              <span style="color: #475569;">Amount Debited</span>
+              <span id="viewTxAmountDebited" style="color: #6366f1;">â‚¹3,35,237.00</span>
+            </div>
+            <div style="height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; margin-bottom: 4px;">
+              <div id="viewTxDebitBar" style="height: 100%; background: #6366f1; width: 100%;"></div>
+            </div>
+            <div id="viewTxDebitPct" style="font-size: 0.75rem; color: #6b7280;">100.0% of bill amount</div>
+          </div>
+
+          <!-- Pending Alerts -->
+          <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 500; margin-bottom: 8px;">
+            <span style="color: #475569;">Pending Bill Amount</span>
+            <span id="viewTxPendingBill" style="color: #f97316;">â‚¹0.00</span>
+          </div>
+          <div style="border: 1px solid #fdba74; background: #fffaf5; color: #ea580c; font-size: 0.8rem; padding: 12px; border-radius: 6px; margin-bottom: 24px;">
+            Amount remaining to be paid by customer
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 500; margin-bottom: 8px;">
+            <span style="color: #475569;">Pending Debit Amount</span>
+            <span id="viewTxPendingDebit" style="color: #ef4444;">â‚¹0.00</span>
+          </div>
+          <div style="border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; font-size: 0.8rem; padding: 12px; border-radius: 6px; margin-bottom: 32px;">
+            Paid amount pending to be debited
+          </div>
+
+          <!-- Total Profit -->
+          <div style="text-align: center; border-top: 1px solid #e5e7eb; padding-top: 24px;">
+            <div style="font-size: 0.75rem; font-weight: 600; color: #6b7280; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">Total Profit</div>
+            <div id="viewTxTotalProfit" style="font-size: 1.5rem; font-weight: 700; color: #16a34a;">â‚¹4,425.13</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Profit Analysis -->
+    <div style="background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 24px;">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" width="20" height="20"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg>
+        <h2 style="font-size: 1.1rem; font-weight: 600; color: #1f2937; margin: 0;">Profit Analysis</h2>
+      </div>
+      <div style="display: flex; justify-content: space-around; text-align: center;">
+        <div>
+          <div style="color: #6366f1; margin-bottom: 8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></div>
+          <div id="viewTxAnalysisPaid" style="font-size: 1.5rem; font-weight: 600; color: #6366f1; margin-bottom: 4px;">â‚¹3,35,237.00</div>
+          <div style="font-size: 0.75rem; font-weight: 600; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase;">Total Paid</div>
+        </div>
+        <div>
+          <div style="color: #6366f1; margin-bottom: 8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg></div>
+          <div id="viewTxAnalysisDebited" style="font-size: 1.5rem; font-weight: 600; color: #6366f1; margin-bottom: 4px;">â‚¹3,35,237.00</div>
+          <div style="font-size: 0.75rem; font-weight: 600; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase;">Total Debited</div>
+        </div>
+        <div>
+          <div style="color: #16a34a; margin-bottom: 8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="12" cy="12" r="10"></circle><text x="12" y="16" font-size="12" text-anchor="middle" fill="currentColor" stroke="none">â‚¹</text></svg></div>
+          <div id="viewTxAnalysisProfit" style="font-size: 1.5rem; font-weight: 600; color: #16a34a; margin-bottom: 4px;">â‚¹4,425.13</div>
+          <div style="font-size: 0.75rem; font-weight: 600; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase;">Total Profit</div>
+        </div>
+        <div>
+          <div style="color: #f97316; margin-bottom: 8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg></div>
+          <div id="viewTxAnalysisMargin" style="font-size: 1.5rem; font-weight: 600; color: #f97316; margin-bottom: 4px;">1.32%</div>
+          <div style="font-size: 0.75rem; font-weight: 600; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase;">Profit Margin</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment History -->
+    <div style="background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="width: 28px; height: 28px; border-radius: 50%; border: 1px solid #16a34a; color: #16a34a; display: flex; align-items: center; justify-content: center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg></div>
+          <h2 style="font-size: 1.1rem; font-weight: 600; color: #1f2937; margin: 0;">Payment History</h2>
+        </div>
+        <div id="viewTxPaymentCount" style="font-size: 0.8rem; font-weight: 500; background: #16a34a; color: white; padding: 4px 12px; border-radius: 99px;">1 Payment</div>
+      </div>
+      <table class="data-table" style="margin-bottom: 0;">
+        <thead>
+          <tr style="background: #e5e5e5; border-bottom: none;">
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Date</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Portal</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Amount</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Rate</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Charges</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Net Amount</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Description</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none; text-align: center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="viewTxPaymentsBodyPage">
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Debit History -->
+    <div style="background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 40px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="width: 28px; height: 28px; border-radius: 50%; border: 1px solid #6366f1; color: #6366f1; display: flex; align-items: center; justify-content: center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></div>
+          <h2 style="font-size: 1.1rem; font-weight: 600; color: #1f2937; margin: 0;">Debit History</h2>
+        </div>
+      </div>
+      <table class="data-table" style="margin-bottom: 0;">
+        <thead>
+          <tr style="background: #e5e5e5; border-bottom: none;">
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Date</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Portal</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Amount</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Rate</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Charges</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Profit</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Profit %</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none;">Description</th>
+            <th style="padding: 12px 16px; font-size: 0.85rem; font-weight: 600; color: #374151; border-bottom: none; text-align: center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="viewTxDebitsBodyPage">
+        </tbody>
+      </table>
+    </div>
+
+    </div><!-- end scroll wrapper -->
+  </section>
+
+    
+    <!-- PORTAL DETAIL SECTION -->
+    <div id="portalDetailSection" class="page-section" style="display: none; padding-top: 20px; flex-direction: column;">
+      <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+        <button id="backToPortalsBtn" style="background: #f3f4f6; border: none; border-radius: 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #4b5563;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        </button>
+        <div>
+          <h2 id="portalDetailTitle" style="font-size: 1.8rem; font-weight: 700; color: #111827; margin: 0 0 4px 0;">Portal Name</h2>
+          <p style="color: #6b7280; font-size: 0.9rem; margin: 0;">Portal Balance Report & Transaction History</p>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 24px;">
+        <div class="summary-card" style="border-top: 4px solid #10b981; padding: 24px; background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+          <div style="font-size: 0.9rem; color: #6b7280; font-weight: 600; margin-bottom: 8px;">Total Credit</div>
+          <div id="portalDetailCredit" style="font-size: 1.8rem; font-weight: 700; color: #10b981;">?0.00</div>
+        </div>
+        <div class="summary-card" style="border-top: 4px solid #ef4444; padding: 24px; background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+          <div style="font-size: 0.9rem; color: #6b7280; font-weight: 600; margin-bottom: 8px;">Total Debit</div>
+          <div id="portalDetailDebit" style="font-size: 1.8rem; font-weight: 700; color: #ef4444;">?0.00</div>
+        </div>
+        <div class="summary-card" style="border-top: 4px solid #6366f1; padding: 24px; background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+          <div style="font-size: 0.9rem; color: #6b7280; font-weight: 600; margin-bottom: 8px;">Current Balance</div>
+          <div id="portalDetailBalance" style="font-size: 1.8rem; font-weight: 700; color: #6366f1;">?0.00</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 24px; background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+        <h3 style="font-size: 1.1rem; font-weight: 600; color: #111827; margin: 0 0 8px 0;">Transaction History</h3>
+        <p style="font-size: 0.85rem; color: #6b7280; margin: 0 0 24px 0;">Complete transaction log for this portal</p>
+        
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; min-width: 800px;">
+            <thead>
+              <tr style="border-bottom: 2px solid #e5e7eb;">
+                <th style="padding: 16px; text-align: left; font-size: 0.85rem; font-weight: 700; color: #374151;">Date & Time</th>
+                <th style="padding: 16px; text-align: left; font-size: 0.85rem; font-weight: 700; color: #374151;">Transaction Details</th>
+                <th style="padding: 16px; text-align: left; font-size: 0.85rem; font-weight: 700; color: #374151;">Party Information</th>
+                <th style="padding: 16px; text-align: left; font-size: 0.85rem; font-weight: 700; color: #374151;">Type</th>
+                <th style="padding: 16px; text-align: right; font-size: 0.85rem; font-weight: 700; color: #374151;">Debit</th>
+                <th style="padding: 16px; text-align: right; font-size: 0.85rem; font-weight: 700; color: #374151;">Credit</th>
+                <th style="padding: 16px; text-align: right; font-size: 0.85rem; font-weight: 700; color: #374151;">Balance</th>
+              </tr>
+            </thead>
+            <tbody id="portalDetailTableBody">
+              <!-- JS Injected Rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    
+    <!-- ALL CARDS SECTION -->
+    <div id="allCardsSection" class="page-section" style="display: none; padding-top: 20px; flex-direction: column;">
+      <h2 style="font-size: 1.8rem; font-weight: 700; color: #111827; margin: 0 0 24px 0;">Credit Cards</h2>
+
+      <!-- Filters -->
+      <div style="background: white; padding: 16px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; margin-bottom: 24px; display: flex; gap: 16px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 250px; position: relative;">
+          <svg style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="allCardsSearch" placeholder="Search by card number or customer name..." style="width: 100%; padding: 10px 10px 10px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.9rem;">
+        </div>
+        
+        <div style="width: 200px;">
+          <label style="display: block; font-size: 0.7rem; color: #6b7280; font-weight: 600; margin-bottom: 2px;">Bank</label>
+          <select id="allCardsBankFilter" style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.9rem; background: white;">
+
+              <option value="All Banks">All Banks</option>
+              <option value="State Bank of India">State Bank of India</option>
+              <option value="Punjab National Bank">Punjab National Bank</option>
+              <option value="Bank of Baroda">Bank of Baroda</option>
+              <option value="Canara Bank">Canara Bank</option>
+              <option value="Union Bank of India">Union Bank of India</option>
+              <option value="Bank of India">Bank of India</option>
+              <option value="Indian Bank">Indian Bank</option>
+              <option value="Central Bank of India">Central Bank of India</option>
+              <option value="Indian Overseas Bank">Indian Overseas Bank</option>
+              <option value="UCO Bank">UCO Bank</option>
+              <option value="Bank of Maharashtra">Bank of Maharashtra</option>
+              <option value="Punjab & Sind Bank">Punjab & Sind Bank</option>
+              <option value="HDFC Bank">HDFC Bank</option>
+              <option value="ICICI Bank">ICICI Bank</option>
+              <option value="Axis Bank">Axis Bank</option>
+              <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+              <option value="IndusInd Bank">IndusInd Bank</option>
+              <option value="Yes Bank">Yes Bank</option>
+              <option value="IDFC First Bank">IDFC First Bank</option>
+              <option value="Federal Bank">Federal Bank</option>
+              <option value="RBL Bank">RBL Bank</option>
+              <option value="South Indian Bank">South Indian Bank</option>
+              <option value="Karur Vysya Bank">Karur Vysya Bank</option>
+              <option value="City Union Bank">City Union Bank</option>
+              <option value="Tamilnad Mercantile Bank">Tamilnad Mercantile Bank</option>
+              <option value="Dhanlaxmi Bank">Dhanlaxmi Bank</option>
+              <option value="Lakshmi Vilas Bank">Lakshmi Vilas Bank</option>
+              <option value="Nainital Bank">Nainital Bank</option>
+              <option value="Bandhan Bank">Bandhan Bank</option>
+              <option value="CSB Bank">CSB Bank</option>
+              <option value="DCB Bank">DCB Bank</option>
+              <option value="Jammu & Kashmir Bank">Jammu & Kashmir Bank</option>
+              <option value="Citibank">Citibank</option>
+              <option value="HSBC Bank">HSBC Bank</option>
+              <option value="Standard Chartered Bank">Standard Chartered Bank</option>
+              <option value="Deutsche Bank">Deutsche Bank</option>
+              <option value="Barclays Bank">Barclays Bank</option>
+              <option value="Bank of America">Bank of America</option>
+              <option value="American Express Bank">American Express Bank</option>
+              <option value="DBS Bank">DBS Bank</option>
+              <option value="AU Small Finance Bank">AU Small Finance Bank</option>
+              <option value="Equitas Small Finance Bank">Equitas Small Finance Bank</option>
+              <option value="Ujjivan Small Finance Bank">Ujjivan Small Finance Bank</option>
+              <option value="Suryoday Small Finance Bank">Suryoday Small Finance Bank</option>
+              <option value="Utkarsh Small Finance Bank">Utkarsh Small Finance Bank</option>
+              <option value="ESAF Small Finance Bank">ESAF Small Finance Bank</option>
+              <option value="Fincare Small Finance Bank">Fincare Small Finance Bank</option>
+              <option value="Jana Small Finance Bank">Jana Small Finance Bank</option>
+              <option value="North East Small Finance Bank">North East Small Finance Bank</option>
+              <option value="Capital Small Finance Bank">Capital Small Finance Bank</option>
+              <option value="Shivalik Small Finance Bank">Shivalik Small Finance Bank</option>
+              <option value="Unity Small Finance Bank">Unity Small Finance Bank</option>
+              <option value="Paytm Payments Bank">Paytm Payments Bank</option>
+              <option value="Airtel Payments Bank">Airtel Payments Bank</option>
+              <option value="India Post Payments Bank">India Post Payments Bank</option>
+              <option value="Fino Payments Bank">Fino Payments Bank</option>
+              <option value="Jio Payments Bank">Jio Payments Bank</option>
+              <option value="NSDL Payments Bank">NSDL Payments Bank</option>
+              <option value="Andhra Pradesh Grameena Vikas Bank">Andhra Pradesh Grameena Vikas Bank</option>
+              <option value="Karnataka Gramin Bank">Karnataka Gramin Bank</option>
+              <option value="Maharashtra Gramin Bank">Maharashtra Gramin Bank</option>
+              <option value="Rajasthan Marudhara Gramin Bank">Rajasthan Marudhara Gramin Bank</option>
+              <option value="Uttar Bihar Gramin Bank">Uttar Bihar Gramin Bank</option>
+              <option value="Saraswat Cooperative Bank">Saraswat Cooperative Bank</option>
+              <option value="Cosmos Cooperative Bank">Cosmos Cooperative Bank</option>
+              <option value="TJSB Sahakari Bank">TJSB Sahakari Bank</option>
+              <option value="Abhyudaya Cooperative Bank">Abhyudaya Cooperative Bank</option>
+              <option value="Gujarat State Cooperative Bank">Gujarat State Cooperative Bank</option>
+              <option value="Maharashtra State Cooperative Bank">Maharashtra State Cooperative Bank</option>
+              <option value="Niyo">Niyo</option>
+              <option value="Jupiter">Jupiter</option>
+              <option value="Fi Money">Fi Money</option>
+              <option value="Freo">Freo</option>
+              <option value="One Card">One Card</option>
+              <option value="Kiwi Card">Kiwi Card</option>
+              <option value="Uni Card">Uni Card</option>
+              <option value="Other Bank">Other Bank</option>
+            
+</select>
+        </div>
+        
+        <div style="width: 200px;">
+          <label style="display: block; font-size: 0.7rem; color: #6b7280; font-weight: 600; margin-bottom: 2px;">Card Type</label>
+          <select id="allCardsTypeFilter" style="width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.9rem; background: white;">
+            <option value="All Card Types">All Card Types</option>
+            <option value="Visa">Visa</option>
+            <option value="Mastercard">Mastercard</option>
+            <option value="Rupay">Rupay</option>
+            <option value="American Express">American Express</option>
+            <option value="Diners Club">Diners Club</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="allCardsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px;">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+
+    
+      <!-- Settings Section -->
+      <section id="settingsSection" class="page-section" style="display: none; padding-top: 20px;">
+        <div class="section-header" style="margin-bottom: 24px;">
+          <h2 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #111827;">Settings</h2>
+        </div>
+        
+        <div style="display: flex; gap: 24px; min-height: calc(100vh - 150px);">
+          <!-- Settings Sidebar -->
+          <div style="width: 250px; background: white; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 12px 0;">
+            <div onclick="openSettingsTab('theme')" id="tab-theme" style="padding: 12px 20px; cursor: pointer; color: #4b5563; font-weight: 500; border-left: 3px solid transparent;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Theme
+              </div>
+              <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 4px; padding-left: 30px;">Customize appearance</div>
+            </div>
+            <div style="height: 1px; background: #f3f4f6; margin: 8px 0;"></div>
+            
+            <div onclick="openSettingsTab('pin')" id="tab-pin" style="padding: 12px 20px; cursor: pointer; color: #4b5563; font-weight: 500; border-left: 3px solid transparent;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                PIN Security
+              </div>
+              <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 4px; padding-left: 30px;">Manage PIN settings</div>
+            </div>
+            <div style="height: 1px; background: #f3f4f6; margin: 8px 0;"></div>
+
+            <div onclick="openSettingsTab('portal')" id="tab-portal" style="padding: 12px 20px; cursor: pointer; color: #1f2937; font-weight: 600; border-left: 3px solid #6366f1; background: #eef2ff;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                Portal
+              </div>
+              <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 4px; padding-left: 30px;">Manage your portals</div>
+            </div>
+          </div>
+          
+          <!-- Content Area -->
+          <div style="flex: 1; background: white; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 32px;">
+            
+            <!-- PIN Security Content -->
+            <div id="settings-content-pin" style="display: none;">
+               <div id="pinSettingsContainer"></div>
+            </div>
+            <!-- Portal Management Content -->
+            <div id="settings-content-portal" style="display: block;">
+               <h3 style="margin: 0 0 8px 0; font-size: 1.25rem; font-weight: 700; color: #111827;">Portal</h3>
+               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                 <div style="color: #6b7280; font-size: 0.9rem;">Manage your portals and their percentage settings</div>
+               </div>
+               
+               <div style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+                 <div style="padding: 16px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+                   <div style="display: flex; align-items: center; gap: 12px;">
+                     <h4 style="margin: 0; font-weight: 700; color: #111827;">Manage Portals</h4>
+                     <span id="portalCountBadge" style="background: #eef2ff; color: #6366f1; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 12px; border: 1px solid #c4b5fd;">0 Portals</span>
+                   </div>
+                   <button onclick="openAddPortalModal()" style="background: #6366f1; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                     Add Portal
+                   </button>
+                 </div>
+                 
+                 <div style="padding: 16px; background: #f9fafb; font-size: 0.85rem; color: #6b7280; font-style: italic;">
+                   Showing all configured portals
+                 </div>
+                 
+                 <div id="portalListContainer" style="padding: 16px; display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto;">
+                   <!-- Portals rendered here -->
+                 </div>
+               </div>
+            </div>
+
+            <!-- Other Tabs (Placeholders) -->
+            <div id="settings-content-theme" style="display: none;">
+               <h3 style="margin: 0 0 8px 0; font-size: 1.25rem; font-weight: 700; color: #111827;">Theme Settings</h3>
+               <p style="color: #6b7280; font-size: 0.9rem;">Theme options coming soon.</p>
+            </div>
+            
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- end app-container -->
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" style="position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 12px;"></div>
+
+  
+
+  
+  
+  
+  <!-- Daily Settlement Modal -->
+  <div class="modal" id="settlementModal" style="display: none; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 1000;">
+    <div style="background: white; border-radius: 12px; width: 500px; max-width: 90vw; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
+      <div style="padding: 20px 24px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.25rem; font-weight: 600; color: #111827; margin: 0;">Daily Settlement</h3>
+        <button id="closeSettlementModal" style="background: transparent; border: none; font-size: 1.5rem; color: #6b7280; cursor: pointer;">&times;</button>
+      </div>
+      <div id="settlementModalBody" style="padding: 24px; overflow-y: auto; flex: 1;">
+        <!-- Settlement details injected here -->
+      </div>
+      <div style="padding: 16px 24px; border-top: 1px solid #e5e7eb; background: #f9fafb; display: flex; justify-content: flex-end; gap: 12px; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;">
+        <button id="cancelSettlementBtn" class="btn btn-outline" style="background: white; border-color: #d1d5db; color: #374151; border-radius: 6px; padding: 8px 16px; font-weight: 600; cursor: pointer;">Cancel</button>
+        <button id="confirmSettlementBtn" class="btn btn-primary" style="background-color: #6366f1; border-color: #6366f1; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          Confirm Settlement
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Customer Balance View Modal -->
+  <div class="modal" id="cbViewModal" style="display: none; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 1000;">
+    <div style="background: white; border-radius: 12px; width: 800px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
+      <div style="padding: 20px 24px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h3 id="cbModalTitle" style="font-size: 1.25rem; font-weight: 700; color: #111827; margin: 0;">Customer Name</h3>
+          <p id="cbModalPhone" style="font-size: 0.85rem; color: #6b7280; margin: 4px 0 0 0;">Phone: -</p>
+        </div>
+        <button id="cbModalCloseBtn" style="background: transparent; border: none; font-size: 1.5rem; color: #6b7280; cursor: pointer;">&times;</button>
+      </div>
+      
+      <div style="padding: 24px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 20px;">
+        <!-- Top Metrics Cards -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+          <div style="background: #f9fafb; padding: 16px; border-radius: 8px; border: 1px solid #e5e7eb;">
+            <div style="font-size: 0.75rem; color: #6b7280; font-weight: 600; margin-bottom: 4px;">Charges</div>
+            <div id="cbModalCharges" style="font-size: 1.15rem; font-weight: 700; color: #111827;">₹0.00</div>
+          </div>
+          <div style="background: #f9fafb; padding: 16px; border-radius: 8px; border: 1px solid #e5e7eb;">
+            <div style="font-size: 0.75rem; color: #6b7280; font-weight: 600; margin-bottom: 4px;">Ledger</div>
+            <div id="cbModalLedger" style="font-size: 1.15rem; font-weight: 700; color: #111827;">₹0.00</div>
+          </div>
+          <div style="background: #f9fafb; padding: 16px; border-radius: 8px; border: 1px solid #e5e7eb;">
+            <div style="font-size: 0.75rem; color: #6b7280; font-weight: 600; margin-bottom: 4px;">Bills</div>
+            <div id="cbModalBills" style="font-size: 1.15rem; font-weight: 700; color: #111827;">₹0.00</div>
+          </div>
+          <div style="background: #f0fdf4; padding: 16px; border-radius: 8px; border: 1px solid #bbf7d0;">
+            <div style="font-size: 0.75rem; color: #166534; font-weight: 600; margin-bottom: 4px;">Net Outstanding</div>
+            <div id="cbModalNet" style="font-size: 1.15rem; font-weight: 800; color: #15803d;">₹0.00</div>
+          </div>
+        </div>
+        
+        <!-- Tab Headers -->
+        <div style="display: flex; border-bottom: 2px solid #e5e7eb; gap: 24px;">
+          <button class="cb-tab" id="cbTabCharges" data-tab="charges" style="background: transparent; border: none; padding: 10px 0; font-weight: 600; font-size: 0.9rem; color: #2563eb; border-bottom: 2px solid #2563eb; cursor: pointer;">Charges</button>
+          <button class="cb-tab" id="cbTabBillsReceive" data-tab="bills_receive" style="background: transparent; border: none; padding: 10px 0; font-weight: 600; font-size: 0.9rem; color: #4b5563; border-bottom: 2px solid transparent; cursor: pointer;">Bills - To Receive</button>
+          <button class="cb-tab" id="cbTabBillsPay" data-tab="bills_pay" style="background: transparent; border: none; padding: 10px 0; font-weight: 600; font-size: 0.9rem; color: #4b5563; border-bottom: 2px solid transparent; cursor: pointer;">Bills - To Pay</button>
+        </div>
+        
+        <!-- Tab Table Content -->
+        <div style="overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 8px;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+            <thead>
+              <tr style="background: #f9fafb; border-bottom: 1px solid #e5e7eb; color: #4b5563; font-weight: 600;">
+                <th style="padding: 12px 16px;">Date</th>
+                <th style="padding: 12px 16px;">Details</th>
+                <th style="padding: 12px 16px; text-align: right;">Amount</th>
+                <th style="padding: 12px 16px; text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="cbModalTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div style="padding: 16px 24px; border-top: 1px solid #e5e7eb; background: #f9fafb; display: flex; justify-content: flex-end; gap: 12px; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;">
+        <button id="cbModalCloseBtnFooter" class="btn btn-outline" style="background: white; border-color: #d1d5db; color: #374151; border-radius: 6px; padding: 8px 16px; font-weight: 600; cursor: pointer;">Close</button>
+      </div>
+    </div>
+  </div>
+  <!-- End Customer Balance View Modal -->
+
+  <!-- Net Profit Details Modal -->
+  <div class="modal" id="npDetailModal" style="display: none; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 1000;">
+    <div style="background: white; border-radius: 12px; width: 900px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
+      <div style="padding: 20px 24px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h3 id="npDetailTitle" style="font-size: 1.25rem; font-weight: 700; color: #111827; margin: 0;">Date</h3>
+        </div>
+        <button id="npDetailCloseBtn" style="background: transparent; border: none; font-size: 1.5rem; color: #6b7280; cursor: pointer;">&times;</button>
+      </div>
+      
+      <div style="padding: 24px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 20px;">
+        <!-- Top Metrics Cards -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+          <div style="background: #f0fdf4; padding: 16px; border-radius: 8px; border: 1px solid #bbf7d0;">
+            <div style="font-size: 0.75rem; color: #166534; font-weight: 600; margin-bottom: 4px;">Profit from Charges</div>
+            <div id="npDetailProfitCharges" style="font-size: 1.25rem; font-weight: 800; color: #15803d;">₹0.00</div>
+          </div>
+          <div style="background: #fef2f2; padding: 16px; border-radius: 8px; border: 1px solid #fecaca;">
+            <div style="font-size: 0.75rem; color: #991b1b; font-weight: 600; margin-bottom: 4px;">Expenses</div>
+            <div id="npDetailExpenses" style="font-size: 1.25rem; font-weight: 800; color: #b91c1c;">₹0.00</div>
+          </div>
+          <div style="background: #f0fdf4; padding: 16px; border-radius: 8px; border: 1px solid #bbf7d0;" id="npDetailNetContainer">
+            <div style="font-size: 0.75rem; color: #166534; font-weight: 600; margin-bottom: 4px;">Net Profit</div>
+            <div id="npDetailNetProfit" style="font-size: 1.25rem; font-weight: 800; color: #15803d;">₹0.00</div>
+          </div>
+        </div>
+        
+        <h4 id="npDetailSubTitle" style="font-size: 1rem; font-weight: 600; color: #111827; margin: 10px 0 0 0;">Profit Entries (0)</h4>
+        
+        <!-- Tab Table Content -->
+        <div style="overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 8px;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+            <thead>
+              <tr style="background: #f9fafb; border-bottom: 1px solid #e5e7eb; color: #4b5563; font-weight: 600;">
+                <th style="padding: 12px 16px;">Customer</th>
+                <th style="padding: 12px 16px;">Card Details</th>
+                <th style="padding: 12px 16px;">Portal</th>
+                <th style="padding: 12px 16px; text-align: right;">Debit Amount</th>
+                <th style="padding: 12px 16px; text-align: right;">Customer Charges</th>
+                <th style="padding: 12px 16px; text-align: right;">Portal Charges</th>
+                <th style="padding: 12px 16px; text-align: right;">Profit</th>
+              </tr>
+            </thead>
+            <tbody id="npDetailTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div style="padding: 16px 24px; border-top: 1px solid #e5e7eb; background: #f9fafb; display: flex; justify-content: flex-end; gap: 12px; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;">
+        <button id="npDetailCloseBtnFooter" class="btn btn-primary" style="background-color: #6366f1; border-color: #6366f1; color: white; border: none; padding: 8px 24px; font-weight: 600; border-radius: 6px; cursor: pointer;">Close</button>
+      </div>
+    </div>
+  </div>
+  <!-- End Net Profit Details Modal -->
+
+  <!-- Firebase CDN (compat version - works on file:// protocol) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="firebase.js"></script>
+  <script src="sync.js"></script>
+  <script src="reports_logic.js"></script>
+  <script src="script.js?v=5"></script>
+
+  
+  <!-- Add/Edit Portal Modal -->
+  <div id="portalModal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000;">
+    <div class="modal-content" style="width: 100%; max-width: 600px; background: #f9fafb; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04); overflow: hidden; padding: 0;">
+      
+      <!-- Header -->
+      <div style="padding: 20px 24px; border-bottom: 1px solid #e5e7eb; background: #fff; display: flex; justify-content: space-between; align-items: center;">
+        <h2 id="portalModalTitle" style="margin: 0; font-size: 1.25rem; font-weight: 500; color: #111827;">Add New Portal</h2>
+        <input type="hidden" id="editPortalId">
+      </div>
+      
+      <!-- Body -->
+      <div style="padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+        
+        <div>
+          <input type="text" id="portalNameInput" placeholder="Portal Name *" style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; background: #fff; outline: none; box-sizing: border-box; color: #111827;">
+        </div>
+        
+        <div style="display: flex; gap: 16px;">
+          <div style="flex: 1; position: relative;">
+            <input type="number" id="portalPercentInput" placeholder="Portal Percentage" step="0.01" style="width: 100%; padding: 12px 32px 12px 16px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; background: #fff; outline: none; box-sizing: border-box; color: #111827;">
+            <span style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #6b7280; pointer-events: none;">%</span>
+          </div>
+          <div style="flex: 1; position: relative;">
+            <input type="number" id="customerPercentInput" placeholder="Customer Percentage" step="0.01" style="width: 100%; padding: 12px 32px 12px 16px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; background: #fff; outline: none; box-sizing: border-box; color: #111827;">
+            <span style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #6b7280; pointer-events: none;">%</span>
+          </div>
+        </div>
+        
+        <div>
+          <fieldset style="border: 1px solid #d1d5db; border-radius: 6px; padding: 0; margin: 0; background: #fff;">
+            <legend style="margin-left: 12px; padding: 0 4px; font-size: 0.75rem; color: #6b7280;">Bill Payment Charges</legend>
+            <div style="display: flex; align-items: center; padding: 0 16px 12px 16px;">
+              <span style="color: #6b7280; margin-right: 4px; font-size: 0.95rem;">₹</span>
+              <input type="number" id="portalChargesInput" style="border: none; outline: none; width: 100%; font-size: 0.95rem; background: transparent; color: #111827;" placeholder="">
+            </div>
+          </fieldset>
+          <div style="font-size: 0.8rem; color: #6b7280; margin-top: 6px; padding-left: 4px;">Charges taken by portal for bill payment</div>
+        </div>
+        
+      </div>
+      
+      <!-- Footer -->
+      <div style="padding: 16px 24px; border-top: 1px solid #e5e7eb; background: #fff; display: flex; justify-content: flex-end; align-items: center; gap: 16px;">
+        <button onclick="closePortalModal()" style="background: transparent; border: none; color: #111827; font-weight: 500; cursor: pointer; padding: 8px 16px; font-size: 0.95rem;">Cancel</button>
+        <button onclick="savePortalModal()" style="background: #1877f2; color: white; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.95rem;">Save</button>
+      </div>
+      
+    </div>
+  </div>
+</body>
+</html>
+
+
